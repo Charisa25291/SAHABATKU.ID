@@ -91,8 +91,6 @@ th{background:#f1f5ff}
   color:#315cba;
 }
 
-/* BAGIAN ANALISIS */
-
 .ringkasan{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
@@ -133,9 +131,7 @@ th{background:#f1f5ff}
   margin-top:0;
 }
 
-.baris-jawaban{
-  margin:12px 0;
-}
+.baris-jawaban{margin:12px 0}
 
 .baris-jawaban-info{
   display:flex;
@@ -175,6 +171,10 @@ th{background:#f1f5ff}
   color:#64748b;
 }
 
+/* LAPORAN CETAK */
+
+#laporanCetak{display:none}
+
 @media(max-width:650px){
   body{padding:12px}
   .card{padding:14px}
@@ -182,6 +182,67 @@ th{background:#f1f5ff}
   .angket-table{min-width:950px}
   .kuis-table{min-width:850px}
   .ringkasan-item strong{font-size:22px}
+}
+
+@media print{
+  @page{
+    size:A4;
+    margin:15mm;
+  }
+
+  body{
+    background:white;
+    padding:0;
+    color:#24324a;
+  }
+
+  body *{
+    visibility:hidden;
+  }
+
+  #laporanCetak,
+  #laporanCetak *{
+    visibility:visible;
+  }
+
+  #laporanCetak{
+    display:block !important;
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    background:white;
+    color:#24324a;
+  }
+
+  #laporanCetak h1{
+    text-align:center;
+    color:#315cba;
+    font-size:22px;
+  }
+
+  #laporanCetak h2{
+    color:#315cba;
+    margin-top:25px;
+  }
+
+  #laporanCetak .ringkasan-item{
+    border:1px solid #ddd;
+    break-inside:avoid;
+  }
+
+  #laporanCetak .analisis-pertanyaan{
+    break-inside:avoid;
+  }
+
+  #laporanCetak .catatan{
+    break-inside:avoid;
+  }
+
+  .catatan-laporan{
+    margin-top:25px;
+    font-size:12px;
+  }
 }
 </style>
 </head>
@@ -193,27 +254,23 @@ th{background:#f1f5ff}
   <h1>💙 Admin Sahabatku.id</h1>
   <p>Kelola pendaftaran dan pantau hasil layanan BK siswa</p>
   <button class="logout" onclick="keluar()">Keluar</button>
+  <button class="refresh" onclick="cetakLaporan()">Cetak Laporan Analisis</button>
 </header>
 
 <!-- INFORMASI ADMIN -->
-
 <div class="card">
   <h2>Informasi Admin</h2>
   <p id="email">Memeriksa akun...</p>
   <p class="small">
     Admin dapat menyetujui, menolak, dan mencabut sesi login pengguna.
   </p>
-  <button class="refresh" onclick="muatPendaftaran()">
-    Muat Ulang Pendaftaran
-  </button>
+  <button class="refresh" onclick="muatPendaftaran()">Muat Ulang Pendaftaran</button>
   <p id="pesan">Menghubungkan ke database...</p>
 </div>
 
 <!-- PENDAFTARAN -->
-
 <div class="card">
   <h2>Daftar Pendaftaran</h2>
-
   <div class="tablewrap">
     <table>
       <thead>
@@ -233,20 +290,13 @@ th{background:#f1f5ff}
 </div>
 
 <!-- HASIL ANGKET -->
-
 <div class="card">
   <h2>Hasil Angket Siswa</h2>
-
   <p class="small">
     Berisi nama, email, kelas, tanggal pengisian, dan jawaban angket siswa.
   </p>
-
-  <button class="refresh" onclick="muatHasilAngket()">
-    Muat Ulang Hasil Angket
-  </button>
-
+  <button class="refresh" onclick="muatHasilAngket()">Muat Ulang Hasil Angket</button>
   <p id="pesanAngket">Menunggu pemeriksaan akses Admin...</p>
-
   <div class="tablewrap">
     <table class="angket-table">
       <thead>
@@ -266,39 +316,26 @@ th{background:#f1f5ff}
 </div>
 
 <!-- ANALISIS ANGKET -->
-
 <div class="card">
   <h2>📊 Analisis Hasil Angket Siswa</h2>
-
   <p class="small">
     Rekap jumlah pengisian dan pilihan jawaban siswa pada setiap pertanyaan angket.
   </p>
-
-  <button class="refresh" onclick="muatHasilAngket()">
-    Perbarui Analisis Angket
-  </button>
-
+  <button class="refresh" onclick="muatHasilAngket()">Perbarui Analisis Angket</button>
   <div id="analisisAngket">
     <p class="kosong">Menunggu data angket...</p>
   </div>
 </div>
 
 <!-- HASIL KUIS -->
-
 <div class="card">
   <h2>📝 Rekap Hasil Kuis Siswa</h2>
-
   <p class="small">
     Admin dapat melihat nama siswa, email, nilai kuis, jumlah jawaban benar,
     total soal, dan tanggal pengerjaan.
   </p>
-
-  <button class="refresh" onclick="muatHasilKuis()">
-    Muat Ulang Hasil Kuis
-  </button>
-
+  <button class="refresh" onclick="muatHasilKuis()">Muat Ulang Hasil Kuis</button>
   <p id="pesanKuis">Menunggu pemeriksaan akses Admin...</p>
-
   <div class="tablewrap">
     <table class="kuis-table">
       <thead>
@@ -319,21 +356,34 @@ th{background:#f1f5ff}
 </div>
 
 <!-- ANALISIS KUIS -->
-
 <div class="card">
   <h2>📈 Analisis Hasil Kuis Siswa</h2>
-
   <p class="small">
     Ringkasan nilai dari seluruh pengerjaan kuis siswa.
   </p>
-
-  <button class="refresh" onclick="muatHasilKuis()">
-    Perbarui Analisis Kuis
-  </button>
-
+  <button class="refresh" onclick="muatHasilKuis()">Perbarui Analisis Kuis</button>
   <div id="analisisKuis">
     <p class="kosong">Menunggu data kuis...</p>
   </div>
+</div>
+
+<!-- HALAMAN KHUSUS LAPORAN -->
+<div id="laporanCetak">
+  <h1>LAPORAN HASIL ANALISIS SAHABATKU.ID</h1>
+  <p style="text-align:center">Rekap hasil angket dan kuis siswa</p>
+  <p id="tanggalLaporan"></p>
+
+  <h2>Analisis Hasil Angket Siswa</h2>
+  <div id="isiLaporanAngket"></div>
+
+  <h2>Analisis Hasil Kuis Siswa</h2>
+  <div id="isiLaporanKuis"></div>
+
+  <p class="catatan-laporan">
+    Laporan ini merupakan rekap data pengisian angket dan pengerjaan kuis
+    siswa untuk mendukung pemantauan layanan Bimbingan dan Konseling.
+    Hasil rekap bukan merupakan diagnosis psikologis siswa.
+  </p>
 </div>
 
 </div>
@@ -348,13 +398,10 @@ const supabase = createClient(
 
 const pesan = document.getElementById('pesan');
 const daftar = document.getElementById('daftar');
-
 const pesanAngket = document.getElementById('pesanAngket');
 const daftarAngket = document.getElementById('daftarAngket');
-
 const pesanKuis = document.getElementById('pesanKuis');
 const daftarKuis = document.getElementById('daftarKuis');
-
 const analisisAngket = document.getElementById('analisisAngket');
 const analisisKuis = document.getElementById('analisisKuis');
 
@@ -375,11 +422,8 @@ function buatKolom(nilai){
 
 function formatTanggal(tanggal){
   if(!tanggal)return '-';
-
   const hasil = new Date(tanggal);
-
   if(Number.isNaN(hasil.getTime()))return '-';
-
   return hasil.toLocaleString('id-ID');
 }
 
@@ -398,12 +442,10 @@ function buatRingkasan(judul,angka){
 }
 
 function tampilkanPesanAnalisis(wadah,pesanTeks){
-  wadah.innerHTML = '';
-
+  wadah.replaceChildren();
   const p = document.createElement('p');
   p.className = 'kosong';
   p.textContent = pesanTeks;
-
   wadah.appendChild(p);
 }
 
@@ -416,11 +458,9 @@ async function periksaAdmin(){
 
   if(error || !user){
     pesan.textContent = 'Silakan login kembali sebagai Admin.';
-
     setTimeout(()=>{
       location.href='auth.html?role=admin';
     },1500);
-
     return;
   }
 
@@ -433,8 +473,7 @@ async function periksaAdmin(){
     .eq('user_id',user.id);
 
   if(roleError){
-    pesan.textContent =
-      'Gagal memeriksa hak akses: ' + roleError.message;
+    pesan.textContent = 'Gagal memeriksa hak akses: ' + roleError.message;
     return;
   }
 
@@ -446,7 +485,6 @@ async function periksaAdmin(){
   }
 
   adminSiap = true;
-
   await muatPendaftaran();
   await muatHasilAngket();
   await muatHasilKuis();
@@ -461,9 +499,7 @@ window.muatPendaftaran = async function(){
   }
 
   pesan.textContent = 'Sedang memuat data pendaftaran...';
-
-  daftar.innerHTML =
-    '<tr><td colspan="5">Mengambil data...</td></tr>';
+  daftar.innerHTML = '<tr><td colspan="5">Mengambil data...</td></tr>';
 
   const {data,error} = await supabase
     .from('pendaftaran')
@@ -472,18 +508,14 @@ window.muatPendaftaran = async function(){
     .order('created_at',{ascending:false});
 
   if(error){
-    daftar.innerHTML =
-      '<tr><td colspan="5">Data gagal dimuat.</td></tr>';
-
+    daftar.innerHTML = '<tr><td colspan="5">Data gagal dimuat.</td></tr>';
     pesan.textContent = 'Gagal memuat data: ' + error.message;
     console.error(error);
     return;
   }
 
   if(!data || data.length===0){
-    daftar.innerHTML =
-      '<tr><td colspan="5">Belum ada pendaftaran aktif.</td></tr>';
-
+    daftar.innerHTML = '<tr><td colspan="5">Belum ada pendaftaran aktif.</td></tr>';
     pesan.textContent = 'Tidak ada pendaftaran aktif.';
     return;
   }
@@ -492,17 +524,13 @@ window.muatPendaftaran = async function(){
 
   data.forEach(item=>{
     const tr = document.createElement('tr');
-
     tr.appendChild(buatKolom(item.nama));
     tr.appendChild(buatKolom(item.jenis_akun));
     tr.appendChild(buatKolom(item.status));
     tr.appendChild(buatKolom(formatTanggal(item.created_at)));
 
     const tindakan = document.createElement('td');
-
-    const statusAkun = String(item.status||'')
-      .trim().toLowerCase();
-
+    const statusAkun = String(item.status||'').trim().toLowerCase();
     const jenisAkun = String(item.jenis_akun||'')
       .trim().toLowerCase().replace(/\s+/g,'_');
 
@@ -524,7 +552,6 @@ window.muatPendaftaran = async function(){
       ['siswa','guru_bk'].includes(jenisAkun)
     ){
       const keluarkan = document.createElement('button');
-
       keluarkan.textContent = 'Keluarkan Akun';
       keluarkan.className = 'kick';
 
@@ -536,7 +563,6 @@ window.muatPendaftaran = async function(){
       }
 
       tindakan.appendChild(keluarkan);
-
     }else{
       tindakan.textContent = 'Sudah diproses';
     }
@@ -555,7 +581,6 @@ async function ubahStatus(item,status){
   const yakin = confirm(
     'Yakin ingin '+status+' pendaftaran '+item.nama+'?'
   );
-
   if(!yakin)return;
 
   pesan.textContent = 'Sedang memperbarui status...';
@@ -566,8 +591,7 @@ async function ubahStatus(item,status){
     .eq('id',item.id);
 
   if(error){
-    pesan.textContent =
-      'Gagal mengubah status: ' + error.message;
+    pesan.textContent = 'Gagal mengubah status: ' + error.message;
     return;
   }
 
@@ -579,14 +603,11 @@ async function ubahStatus(item,status){
 
 async function keluarkanAkun(item){
   const yakin = confirm(
-    'Yakin ingin mengeluarkan '+
-    item.nama+' ('+item.jenis_akun+')?'
+    'Yakin ingin mengeluarkan '+item.nama+' ('+item.jenis_akun+')?'
   );
-
   if(!yakin)return;
 
-  pesan.textContent =
-    'Sedang mencabut sesi login pengguna...';
+  pesan.textContent = 'Sedang mencabut sesi login pengguna...';
 
   try{
     const {data,error} = await supabase.functions.invoke(
@@ -596,7 +617,6 @@ async function keluarkanAkun(item){
 
     if(error){
       let detail = '';
-
       if(error.context instanceof Response){
         try{
           detail = await error.context.clone().text();
@@ -617,7 +637,6 @@ async function keluarkanAkun(item){
     if(!data || !data.success){
       pesan.textContent =
         'Gagal: '+(data?.error||'Respons server tidak sesuai.');
-
       console.error('Respons server:',data);
       return;
     }
@@ -658,30 +677,17 @@ function ambilDaftarJawaban(jawaban){
 
   if(Array.isArray(jawaban)){
     return jawaban.map((item,index)=>{
-      if(typeof item==='object' && item!==null){
-        return item;
-      }
-
-      return {
-        nomor:index+1,
-        jawaban:item
-      };
+      if(typeof item==='object' && item!==null)return item;
+      return {nomor:index+1,jawaban:item};
     });
   }
 
   if(typeof jawaban==='object'){
     return Object.entries(jawaban).map(([nomor,nilai])=>{
       if(typeof nilai==='object' && nilai!==null){
-        return {
-          nomor,
-          ...nilai
-        };
+        return {nomor,...nilai};
       }
-
-      return {
-        nomor,
-        jawaban:nilai
-      };
+      return {nomor,jawaban:nilai};
     });
   }
 
@@ -703,29 +709,22 @@ function tampilkanJawaban(jawaban,wadah){
     bagian.className = 'jawaban-item';
 
     const pernyataan = item?.pernyataan ||
-      item?.pertanyaan ||
-      item?.soal ||
-      '';
+      item?.pertanyaan || item?.soal || '';
 
     const nomor = item?.nomor || index+1;
 
     let nilaiJawaban = item?.jawaban ??
-      item?.nilai ??
-      item?.pilihan ??
-      item?.value ??
-      '';
+      item?.nilai ?? item?.pilihan ?? item?.value ?? '';
 
-    if(typeof nilaiJawaban === 'object'){
+    if(typeof nilaiJawaban==='object'){
       nilaiJawaban = JSON.stringify(nilaiJawaban);
     }
 
     const judul = document.createElement('strong');
-
     judul.textContent = nomor + '. ' +
       (pernyataan || 'Jawaban siswa');
 
     const isi = document.createElement('div');
-
     isi.textContent = 'Jawaban: ' +
       (nilaiJawaban === '' ? '-' : String(nilaiJawaban));
 
@@ -738,16 +737,12 @@ function tampilkanJawaban(jawaban,wadah){
 
 window.muatHasilAngket = async function(){
   if(!adminSiap){
-    pesanAngket.textContent =
-      'Akses Admin belum terverifikasi.';
+    pesanAngket.textContent = 'Akses Admin belum terverifikasi.';
     return;
   }
 
-  pesanAngket.textContent =
-    'Sedang mengambil hasil angket siswa...';
-
-  daftarAngket.innerHTML =
-    '<tr><td colspan="5">Mengambil data...</td></tr>';
+  pesanAngket.textContent = 'Sedang mengambil hasil angket siswa...';
+  daftarAngket.innerHTML = '<tr><td colspan="5">Mengambil data...</td></tr>';
 
   const {data,error} = await supabase
     .from('hasil_angket')
@@ -757,15 +752,9 @@ window.muatHasilAngket = async function(){
   if(error){
     daftarAngket.innerHTML =
       '<tr><td colspan="5">Hasil angket gagal dimuat.</td></tr>';
-
     pesanAngket.textContent =
       'Gagal memuat hasil angket: '+error.message;
-
-    tampilkanPesanAnalisis(
-      analisisAngket,
-      'Analisis angket gagal dimuat.'
-    );
-
+    tampilkanPesanAnalisis(analisisAngket,'Analisis angket gagal dimuat.');
     console.error('Kesalahan hasil angket:',error);
     return;
   }
@@ -775,15 +764,11 @@ window.muatHasilAngket = async function(){
   if(dataAngketTersimpan.length===0){
     daftarAngket.innerHTML =
       '<tr><td colspan="5">Belum ada siswa yang mengisi angket.</td></tr>';
-
-    pesanAngket.textContent =
-      'Belum ada hasil angket yang tersimpan.';
-
+    pesanAngket.textContent = 'Belum ada hasil angket yang tersimpan.';
     tampilkanPesanAnalisis(
       analisisAngket,
       'Belum ada data angket untuk dianalisis.'
     );
-
     return;
   }
 
@@ -791,23 +776,19 @@ window.muatHasilAngket = async function(){
 
   dataAngketTersimpan.forEach(item=>{
     const tr = document.createElement('tr');
-
     tr.appendChild(buatKolom(item.nama));
     tr.appendChild(buatKolom(item.email));
     tr.appendChild(buatKolom(item.kelas));
     tr.appendChild(buatKolom(formatTanggal(item.created_at)));
 
     const kolomJawaban = document.createElement('td');
-
     tampilkanJawaban(item.jawaban,kolomJawaban);
-
     tr.appendChild(kolomJawaban);
     daftarAngket.appendChild(tr);
   });
 
   pesanAngket.textContent =
-    'Berhasil memuat '+dataAngketTersimpan.length+
-    ' hasil angket siswa.';
+    'Berhasil memuat '+dataAngketTersimpan.length+' hasil angket siswa.';
 
   hitungAnalisisAngket(dataAngketTersimpan);
 };
@@ -815,31 +796,25 @@ window.muatHasilAngket = async function(){
 /* ANALISIS HASIL ANGKET */
 
 function hitungAnalisisAngket(data){
-  analisisAngket.innerHTML = '';
+  analisisAngket.replaceChildren();
 
   const jumlahPengisian = data.length;
-
   const kelas = new Set(
-    data.map(item=>String(item.kelas||'').trim())
-      .filter(Boolean)
+    data.map(item=>String(item.kelas||'').trim()).filter(Boolean)
   );
 
   const ringkasan = document.createElement('div');
   ringkasan.className = 'ringkasan';
-
   ringkasan.appendChild(
     buatRingkasan('Jumlah Pengisian Angket',jumlahPengisian)
   );
-
   ringkasan.appendChild(
     buatRingkasan('Jumlah Kelas',kelas.size)
   );
-
   analisisAngket.appendChild(ringkasan);
 
   const judul = document.createElement('h3');
   judul.textContent = 'Rekap Jawaban Setiap Pertanyaan';
-
   analisisAngket.appendChild(judul);
 
   const kelompok = new Map();
@@ -849,21 +824,13 @@ function hitungAnalisisAngket(data){
 
     jawabanSiswa.forEach((item,index)=>{
       const nomor = String(item.nomor || index+1);
-
       const pernyataan = String(
-        item.pernyataan ||
-        item.pertanyaan ||
-        item.soal ||
-        ''
+        item.pernyataan || item.pertanyaan || item.soal || ''
       );
-
       const kunci = nomor+'|'+pernyataan;
 
       let nilaiJawaban = item.jawaban ??
-        item.nilai ??
-        item.pilihan ??
-        item.value ??
-        '';
+        item.nilai ?? item.pilihan ?? item.value ?? '';
 
       if(typeof nilaiJawaban==='object'){
         nilaiJawaban = JSON.stringify(nilaiJawaban);
@@ -873,17 +840,12 @@ function hitungAnalisisAngket(data){
 
       if(!kelompok.has(kunci)){
         kelompok.set(kunci,{
-          nomor,
-          pernyataan,
-          jumlah:0,
-          pilihan:new Map()
+          nomor,pernyataan,jumlah:0,pilihan:new Map()
         });
       }
 
       const bagian = kelompok.get(kunci);
-
       bagian.jumlah++;
-
       bagian.pilihan.set(
         jawaban,
         (bagian.pilihan.get(jawaban)||0)+1
@@ -901,15 +863,12 @@ function hitungAnalisisAngket(data){
   }
 
   const daftarPertanyaan = Array.from(kelompok.values());
-
   daftarPertanyaan.sort((a,b)=>{
     const angkaA = Number(a.nomor);
     const angkaB = Number(b.nomor);
-
     if(Number.isFinite(angkaA) && Number.isFinite(angkaB)){
       return angkaA-angkaB;
     }
-
     return a.nomor.localeCompare(b.nomor);
   });
 
@@ -918,31 +877,22 @@ function hitungAnalisisAngket(data){
     kotak.className = 'analisis-pertanyaan';
 
     const judulPertanyaan = document.createElement('h3');
-
     judulPertanyaan.textContent =
       'Pertanyaan '+pertanyaan.nomor+
-      (pertanyaan.pernyataan
-        ? ': '+pertanyaan.pernyataan
-        : '');
-
+      (pertanyaan.pernyataan ? ': '+pertanyaan.pernyataan : '');
     kotak.appendChild(judulPertanyaan);
 
     const info = document.createElement('p');
     info.className = 'small';
-    info.textContent =
-      'Jumlah jawaban tercatat: '+pertanyaan.jumlah;
-
+    info.textContent = 'Jumlah jawaban tercatat: '+pertanyaan.jumlah;
     kotak.appendChild(info);
 
-    const pilihan = Array.from(
-      pertanyaan.pilihan.entries()
-    ).sort((a,b)=>b[1]-a[1]);
+    const pilihan = Array.from(pertanyaan.pilihan.entries())
+      .sort((a,b)=>b[1]-a[1]);
 
     pilihan.forEach(([nama,jumlah])=>{
-      const persentase =
-        pertanyaan.jumlah>0
-          ? (jumlah/pertanyaan.jumlah)*100
-          : 0;
+      const persentase = pertanyaan.jumlah>0
+        ? (jumlah/pertanyaan.jumlah)*100 : 0;
 
       const baris = document.createElement('div');
       baris.className = 'baris-jawaban';
@@ -976,10 +926,8 @@ function hitungAnalisisAngket(data){
 
   const catatan = document.createElement('div');
   catatan.className = 'catatan';
-
   catatan.textContent =
     'Catatan: Persentase dihitung dari jumlah jawaban yang tercatat pada masing-masing pertanyaan. Rekap ini menggambarkan pilihan jawaban siswa, bukan diagnosis atau kesimpulan kondisi psikologis siswa.';
-
   analisisAngket.appendChild(catatan);
 }
 
@@ -987,16 +935,12 @@ function hitungAnalisisAngket(data){
 
 window.muatHasilKuis = async function(){
   if(!adminSiap){
-    pesanKuis.textContent =
-      'Akses Admin belum terverifikasi.';
+    pesanKuis.textContent = 'Akses Admin belum terverifikasi.';
     return;
   }
 
-  pesanKuis.textContent =
-    'Sedang mengambil hasil kuis siswa...';
-
-  daftarKuis.innerHTML =
-    '<tr><td colspan="6">Mengambil data...</td></tr>';
+  pesanKuis.textContent = 'Sedang mengambil hasil kuis siswa...';
+  daftarKuis.innerHTML = '<tr><td colspan="6">Mengambil data...</td></tr>';
 
   const {data,error} = await supabase
     .from('hasil_kuis')
@@ -1006,15 +950,9 @@ window.muatHasilKuis = async function(){
   if(error){
     daftarKuis.innerHTML =
       '<tr><td colspan="6">Hasil kuis gagal dimuat.</td></tr>';
-
     pesanKuis.textContent =
       'Gagal memuat hasil kuis: '+error.message;
-
-    tampilkanPesanAnalisis(
-      analisisKuis,
-      'Analisis kuis gagal dimuat.'
-    );
-
+    tampilkanPesanAnalisis(analisisKuis,'Analisis kuis gagal dimuat.');
     console.error('Kesalahan hasil kuis:',error);
     return;
   }
@@ -1024,15 +962,11 @@ window.muatHasilKuis = async function(){
   if(dataKuisTersimpan.length===0){
     daftarKuis.innerHTML =
       '<tr><td colspan="6">Belum ada siswa yang mengerjakan kuis.</td></tr>';
-
-    pesanKuis.textContent =
-      'Belum ada hasil kuis yang tersimpan.';
-
+    pesanKuis.textContent = 'Belum ada hasil kuis yang tersimpan.';
     tampilkanPesanAnalisis(
       analisisKuis,
       'Belum ada data kuis untuk dianalisis.'
     );
-
     return;
   }
 
@@ -1040,14 +974,12 @@ window.muatHasilKuis = async function(){
 
   dataKuisTersimpan.forEach(item=>{
     const tr = document.createElement('tr');
-
     tr.appendChild(buatKolom(item.nama));
     tr.appendChild(buatKolom(item.email));
 
     const nilai =
       item.nilai === null || item.nilai === undefined
-        ? '-'
-        : item.nilai + '/100';
+        ? '-' : item.nilai + '/100';
 
     const kolomNilai = buatKolom(nilai);
     kolomNilai.className = 'nilai';
@@ -1056,7 +988,6 @@ window.muatHasilKuis = async function(){
     tr.appendChild(buatKolom(item.jumlah_benar));
     tr.appendChild(buatKolom(item.total_soal));
     tr.appendChild(buatKolom(formatTanggal(item.created_at)));
-
     daftarKuis.appendChild(tr);
   });
 
@@ -1070,7 +1001,7 @@ window.muatHasilKuis = async function(){
 /* ANALISIS HASIL KUIS */
 
 function hitungAnalisisKuis(data){
-  analisisKuis.innerHTML = '';
+  analisisKuis.replaceChildren();
 
   const nilaiValid = data
     .filter(item=>
@@ -1090,14 +1021,10 @@ function hitungAnalisisKuis(data){
   }
 
   const rataRata =
-    nilaiValid.reduce((total,nilai)=>total+nilai,0)/
-    nilaiValid.length;
-
+    nilaiValid.reduce((total,nilai)=>total+nilai,0)/nilaiValid.length;
   const tertinggi = Math.max(...nilaiValid);
   const terendah = Math.min(...nilaiValid);
-
-  const diBawah70 =
-    nilaiValid.filter(nilai=>nilai<70).length;
+  const diBawah70 = nilaiValid.filter(nilai=>nilai<70).length;
 
   const ringkasan = document.createElement('div');
   ringkasan.className = 'ringkasan';
@@ -1105,23 +1032,18 @@ function hitungAnalisisKuis(data){
   ringkasan.appendChild(
     buatRingkasan('Jumlah Pengerjaan Kuis',data.length)
   );
-
   ringkasan.appendChild(
     buatRingkasan('Nilai yang Dihitung',nilaiValid.length)
   );
-
   ringkasan.appendChild(
     buatRingkasan('Rata-rata Nilai',rataRata.toFixed(1))
   );
-
   ringkasan.appendChild(
     buatRingkasan('Nilai Tertinggi',tertinggi)
   );
-
   ringkasan.appendChild(
     buatRingkasan('Nilai Terendah',terendah)
   );
-
   ringkasan.appendChild(
     buatRingkasan('Nilai di Bawah 70',diBawah70)
   );
@@ -1130,7 +1052,6 @@ function hitungAnalisisKuis(data){
 
   const judul = document.createElement('h3');
   judul.textContent = 'Grafik Nilai Pengerjaan Kuis';
-
   analisisKuis.appendChild(judul);
 
   const daftarGrafik = document.createElement('div');
@@ -1140,12 +1061,9 @@ function hitungAnalisisKuis(data){
       item.nilai === null ||
       item.nilai === undefined ||
       String(item.nilai).trim()===''
-    ){
-      return;
-    }
+    )return;
 
     const nilai = Number(item.nilai);
-
     if(!Number.isFinite(nilai))return;
 
     const kotak = document.createElement('div');
@@ -1169,13 +1087,10 @@ function hitungAnalisisKuis(data){
 
     const isi = document.createElement('div');
     isi.className = 'isi-batang';
-
-    isi.style.width =
-      Math.max(0,Math.min(100,nilai))+'%';
+    isi.style.width = Math.max(0,Math.min(100,nilai))+'%';
 
     batang.appendChild(isi);
     kotak.append(informasi,batang);
-
     daftarGrafik.appendChild(kotak);
   });
 
@@ -1183,12 +1098,37 @@ function hitungAnalisisKuis(data){
 
   const catatan = document.createElement('div');
   catatan.className = 'catatan';
-
   catatan.textContent =
     'Catatan: Perhitungan menggunakan setiap riwayat pengerjaan kuis, bukan jumlah siswa unik. Nilai di bawah 70 dapat menjadi bahan perhatian dan tindak lanjut Guru BK, bukan diagnosis terhadap siswa.';
-
   analisisKuis.appendChild(catatan);
 }
+
+/* CETAK LAPORAN ANALISIS */
+
+window.cetakLaporan = function(){
+  if(!adminSiap){
+    alert('Akses Admin belum terverifikasi.');
+    return;
+  }
+
+  if(dataAngketTersimpan.length===0 && dataKuisTersimpan.length===0){
+    alert('Belum ada data angket atau kuis untuk dibuat laporan.');
+    return;
+  }
+
+  document.getElementById('tanggalLaporan').textContent =
+    'Tanggal cetak: '+new Date().toLocaleString('id-ID');
+
+  document.getElementById('isiLaporanAngket').replaceChildren(
+    analisisAngket.cloneNode(true)
+  );
+
+  document.getElementById('isiLaporanKuis').replaceChildren(
+    analisisKuis.cloneNode(true)
+  );
+
+  window.print();
+};
 
 /* KELUAR */
 
