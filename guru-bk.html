@@ -239,6 +239,23 @@ th{background:#e8f0ff}
 </div>
 
 <div class="card">
+  <h2>📈 Analisis Hasil Kuis Siswa</h2>
+  <p class="keterangan">
+    Ringkasan hasil kuis untuk membantu Guru BK melihat gambaran pemahaman siswa.
+  </p>
+
+  <div id="ringkasanKuis">
+    <p>Menunggu data kuis...</p>
+  </div>
+
+  <h3>Grafik Nilai Kuis Siswa</h3>
+
+  <div id="grafikKuis">
+    <p>Memuat grafik...</p>
+  </div>
+</div>
+
+<div class="card">
   <h2>📝 Rekap Hasil Kuis Siswa</h2>
   <p class="keterangan">
     Guru BK dapat melihat nama siswa, email, nilai kuis, jumlah jawaban benar, total soal, dan tanggal pengerjaan. Riwayat pengerjaan kuis siswa juga ditampilkan.
@@ -289,9 +306,15 @@ const ringkasanAngket =
 const analisisPernyataan =
   document.getElementById('analisisPernyataan');
 
-let akunGuru = null;
+const ringkasanKuis =
+  document.getElementById('ringkasanKuis');
+
+const grafikKuis =
+  document.getElementById('grafikKuis');
+
 let aksesSiap = false;
 
+// MEMERIKSA AKUN GURU BK
 async function periksaAkun(){
 
   const {data:{user},error} =
@@ -321,7 +344,6 @@ async function periksaAkun(){
     return false;
   }
 
-  akunGuru = user;
   aksesSiap = true;
 
   identitas.textContent =
@@ -334,6 +356,7 @@ async function periksaAkun(){
 }
 
 function buatSel(teks){
+
   const td = document.createElement('td');
 
   td.textContent =
@@ -550,7 +573,7 @@ function analisisHasilAngket(data){
   const ringkasan = document.createElement('div');
   ringkasan.className = 'ringkasan-grid';
 
-  const buatKotak = (judul,nilai) => {
+  function buatKotak(judul,nilai){
 
     const kotak = document.createElement('div');
     kotak.className = 'ringkasan-box';
@@ -563,7 +586,7 @@ function analisisHasilAngket(data){
 
     kotak.append(nama,angka);
     ringkasan.appendChild(kotak);
-  };
+  }
 
   buatKotak('Jumlah Pengisian',jumlahSiswa);
   buatKotak('Jumlah Kelas',daftarKelas.length);
@@ -622,7 +645,7 @@ function analisisHasilAngket(data){
           (kumpulanPernyataan[kunci].jawaban[namaPilihan] || 0) + 1;
       });
 
-    } else if(jawaban && typeof jawaban === 'object'){
+    }else if(jawaban && typeof jawaban === 'object'){
 
       Object.entries(jawaban).forEach(([nomor,pilihan]) => {
 
@@ -667,13 +690,13 @@ function analisisHasilAngket(data){
 
     Object.entries(item.jawaban).forEach(([pilihan,jumlah]) => {
 
-      const baris = document.createElement('p');
-      baris.style.margin = '10px 0 5px';
-
       const persentase =
         jumlahSiswa > 0
           ? (jumlah / jumlahSiswa * 100).toFixed(1)
           : 0;
+
+      const baris = document.createElement('p');
+      baris.style.margin = '10px 0 5px';
 
       baris.textContent =
         pilihan + ' : ' + jumlah +
@@ -686,8 +709,7 @@ function analisisHasilAngket(data){
 
       const batang = document.createElement('div');
       batang.className = 'batang-isi';
-      batang.style.width =
-        persentase + '%';
+      batang.style.width = persentase + '%';
 
       latar.appendChild(batang);
       kotak.appendChild(latar);
@@ -748,7 +770,6 @@ async function muatHasilAngket(){
 
   daftarAngket.innerHTML = '';
 
-  // Menjalankan analisis dari data angket
   analisisHasilAngket(data);
 
   data.forEach(item=>{
@@ -778,6 +799,94 @@ async function muatHasilAngket(){
     ' hasil angket siswa.';
 }
 
+// ANALISIS HASIL KUIS
+function analisisHasilKuis(data){
+
+  ringkasanKuis.innerHTML = '';
+  grafikKuis.innerHTML = '';
+
+  const nilai = data
+    .map(item => Number(item.nilai))
+    .filter(angka => Number.isFinite(angka));
+
+  if(nilai.length === 0){
+    ringkasanKuis.textContent =
+      'Belum ada nilai kuis yang dapat dianalisis.';
+    grafikKuis.textContent =
+      'Grafik belum tersedia.';
+    return;
+  }
+
+  const jumlah = nilai.length;
+
+  const rataRata =
+    nilai.reduce((total,angka) => total + angka,0) / jumlah;
+
+  const tertinggi = Math.max(...nilai);
+  const terendah = Math.min(...nilai);
+
+  const diBawah70 =
+    nilai.filter(angka => angka < 70).length;
+
+  const ringkasan = document.createElement('div');
+  ringkasan.className = 'ringkasan-grid';
+
+  function buatKotak(judul,angka){
+
+    const kotak = document.createElement('div');
+    kotak.className = 'ringkasan-box';
+
+    const nama = document.createElement('p');
+    nama.textContent = judul;
+
+    const isi = document.createElement('h2');
+    isi.textContent = angka;
+
+    kotak.append(nama,isi);
+    ringkasan.appendChild(kotak);
+  }
+
+  buatKotak('Jumlah Pengerjaan',jumlah);
+  buatKotak('Rata-rata Nilai',rataRata.toFixed(1));
+  buatKotak('Nilai Tertinggi',tertinggi);
+  buatKotak('Nilai Terendah',terendah);
+  buatKotak('Nilai di Bawah 70',diBawah70);
+
+  ringkasanKuis.appendChild(ringkasan);
+
+  const grafik = document.createElement('div');
+
+  data.forEach((item,index) => {
+
+    const angka = Number(item.nilai);
+
+    if(!Number.isFinite(angka)) return;
+
+    const nama = document.createElement('p');
+    nama.style.marginBottom = '5px';
+
+    nama.textContent =
+      (index + 1) + '. ' +
+      (item.nama || 'Siswa') +
+      ' — ' + angka + '/100';
+
+    const latar = document.createElement('div');
+    latar.className = 'batang-latar';
+    latar.style.marginBottom = '14px';
+
+    const batang = document.createElement('div');
+    batang.className = 'batang-isi';
+    batang.style.width =
+      Math.max(0,Math.min(100,angka)) + '%';
+
+    latar.appendChild(batang);
+
+    grafik.append(nama,latar);
+  });
+
+  grafikKuis.appendChild(grafik);
+}
+
 // MEMUAT HASIL KUIS SISWA
 async function muatHasilKuis(){
 
@@ -802,6 +911,12 @@ async function muatHasilKuis(){
     daftarKuis.innerHTML =
       '<tr><td colspan="6">Hasil kuis gagal dimuat.</td></tr>';
 
+    ringkasanKuis.textContent =
+      'Analisis belum tersedia.';
+
+    grafikKuis.textContent =
+      'Data kuis gagal dimuat.';
+
     pesanKuis.textContent =
       'Gagal memuat hasil kuis: ' + error.message;
 
@@ -813,12 +928,20 @@ async function muatHasilKuis(){
     daftarKuis.innerHTML =
       '<tr><td colspan="6">Belum ada siswa yang mengerjakan kuis.</td></tr>';
 
+    ringkasanKuis.textContent =
+      'Belum ada data untuk dianalisis.';
+
+    grafikKuis.textContent =
+      'Belum ada nilai kuis.';
+
     pesanKuis.textContent =
       'Belum ada hasil kuis yang tersimpan.';
     return;
   }
 
   daftarKuis.innerHTML = '';
+
+  analisisHasilKuis(data);
 
   data.forEach(item=>{
 
@@ -879,9 +1002,11 @@ async function mulai(){
   const berhasil = await periksaAkun();
 
   if(berhasil){
+
     await muatData();
     await muatHasilAngket();
     await muatHasilKuis();
+
   }else{
 
     daftar.innerHTML =
@@ -897,6 +1022,12 @@ async function mulai(){
       'Akses Guru BK tidak tersedia.';
 
     analisisPernyataan.textContent =
+      'Akses Guru BK tidak tersedia.';
+
+    ringkasanKuis.textContent =
+      'Akses Guru BK tidak tersedia.';
+
+    grafikKuis.textContent =
       'Akses Guru BK tidak tersedia.';
 
     if(!pesan.textContent.includes('Silakan login')){
