@@ -64,16 +64,24 @@ button{
 
 button:disabled{opacity:.6}
 
-.notifikasi{
+.notifikasi,
+.perkembangan{
   background:white;
   padding:22px;
   border-radius:15px;
   margin-bottom:25px;
   box-shadow:0 4px 15px #0001;
+}
+
+.notifikasi{
   border-left:5px solid #2563eb;
 }
 
-.notifikasi h2{color:#1746a2}
+.notifikasi h2,
+.perkembangan h2{
+  color:#1746a2;
+  margin-top:0;
+}
 
 .jumlah{
   font-size:30px;
@@ -92,6 +100,68 @@ button:disabled{opacity:.6}
 #pesanNotifikasi{
   color:#64748b;
   line-height:1.6;
+}
+
+.ringkasan{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;
+  margin:20px 0;
+}
+
+.ringkasan-item{
+  background:#eff6ff;
+  padding:17px;
+  border-radius:12px;
+}
+
+.ringkasan-item p{
+  margin:0 0 8px;
+  color:#64748b;
+  font-size:14px;
+}
+
+.ringkasan-item strong{
+  color:#1746a2;
+  font-size:27px;
+}
+
+#pesanHasil{
+  color:#64748b;
+  line-height:1.6;
+}
+
+.hasil-item{
+  padding:16px;
+  background:#f8faff;
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  margin-top:12px;
+}
+
+.hasil-item p{
+  margin:7px 0;
+  color:#64748b;
+}
+
+.batang{
+  width:100%;
+  height:12px;
+  background:#dbeafe;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.isi-batang{
+  height:100%;
+  background:#2563eb;
+  border-radius:20px;
+}
+
+.label-perkembangan{
+  color:#1746a2;
+  font-weight:bold;
 }
 
 @media(max-width:500px){
@@ -133,6 +203,44 @@ button:disabled{opacity:.6}
     </button>
   </div>
 
+  <!-- HASIL DAN PERKEMBANGAN SISWA -->
+  <section class="perkembangan">
+    <h2>📊 Hasil dan Perkembangan Siswa</h2>
+
+    <p>
+      Di sini kamu bisa melihat hasil kuis dan perkembangan pemahamanmu
+      tentang pertemanan sehat. Hasil ini hanya dapat dilihat melalui akunmu sendiri.
+    </p>
+
+    <p id="pesanHasil">Sedang memuat hasil kuis...</p>
+
+    <div id="ringkasanHasil" class="ringkasan" style="display:none">
+      <div class="ringkasan-item">
+        <p>Jumlah Kuis</p>
+        <strong id="totalKuis">0</strong>
+      </div>
+
+      <div class="ringkasan-item">
+        <p>Rata-rata Nilai</p>
+        <strong id="rataRata">0</strong>
+      </div>
+
+      <div class="ringkasan-item">
+        <p>Nilai Tertinggi</p>
+        <strong id="nilaiTertinggi">0</strong>
+      </div>
+    </div>
+
+    <div id="keteranganPerkembangan"></div>
+
+    <h3 style="color:#1746a2;margin-top:25px">
+      📚 Riwayat Hasil Kuis
+    </h3>
+
+    <div id="riwayatKuis"></div>
+  </section>
+
+  <!-- MENU SISWA -->
   <div class="cards">
 
     <div class="card">
@@ -180,6 +288,14 @@ const jumlahBalasan = document.getElementById('jumlahBalasan');
 const pesanNotifikasi = document.getElementById('pesanNotifikasi');
 const daftarNotifikasi = document.getElementById('daftarNotifikasi');
 
+const pesanHasil = document.getElementById('pesanHasil');
+const ringkasanHasil = document.getElementById('ringkasanHasil');
+const totalKuis = document.getElementById('totalKuis');
+const rataRata = document.getElementById('rataRata');
+const nilaiTertinggi = document.getElementById('nilaiTertinggi');
+const keteranganPerkembangan = document.getElementById('keteranganPerkembangan');
+const riwayatKuis = document.getElementById('riwayatKuis');
+
 const {data,error} = await supabase.auth.getUser();
 
 if(error || !data.user){
@@ -193,13 +309,13 @@ if(error || !data.user){
   userEmail.textContent = 'Akun: ' + user.email;
 
   await muatNotifikasi(user.id);
+  await muatHasilKuis(user.id);
 
 }
 
 async function muatNotifikasi(userId){
 
   pesanNotifikasi.textContent = 'Memeriksa balasan Guru BK...';
-
   daftarNotifikasi.replaceChildren();
 
   try{
@@ -257,6 +373,166 @@ async function muatNotifikasi(userId){
 
     pesanNotifikasi.textContent =
       'Notifikasi belum dapat dimuat: ' + error.message;
+
+  }
+
+}
+
+async function muatHasilKuis(userId){
+
+  pesanHasil.textContent = 'Sedang memuat hasil kuis...';
+  riwayatKuis.replaceChildren();
+
+  try{
+
+    const {data,error} = await supabase
+      .from('hasil_kuis')
+      .select('nilai,jumlah_benar,total_soal,created_at')
+      .eq('user_id',userId)
+      .order('created_at',{ascending:true});
+
+    if(error) throw error;
+
+    if(!data || data.length === 0){
+
+      pesanHasil.textContent =
+        'Kamu belum mengerjakan kuis. Yuk, mulai kuis untuk melihat hasil dan perkembangan belajarmu!';
+
+      riwayatKuis.textContent = 'Belum ada riwayat kuis.';
+      return;
+
+    }
+
+    const hasil = data.map(item => ({
+      ...item,
+      nilai: Number(item.nilai) || 0,
+      jumlah_benar: Number(item.jumlah_benar) || 0,
+      total_soal: Number(item.total_soal) || 0
+    }));
+
+    const jumlah = hasil.length;
+
+    const rata = hasil.reduce((total,item) => total + item.nilai,0) / jumlah;
+
+    const tertinggi = Math.max(...hasil.map(item => item.nilai));
+
+    totalKuis.textContent = jumlah;
+    rataRata.textContent = Math.round(rata);
+    nilaiTertinggi.textContent = tertinggi;
+
+    ringkasanHasil.style.display = 'grid';
+
+    pesanHasil.textContent =
+      'Berikut adalah hasil kuis yang kamu kerjakan menggunakan akun ini.';
+
+    // KETERANGAN PERKEMBANGAN
+    const terakhir = hasil[hasil.length - 1];
+
+    const kotakPerkembangan = document.createElement('div');
+    kotakPerkembangan.className = 'pesan';
+
+    const judulPerkembangan = document.createElement('strong');
+    judulPerkembangan.className = 'label-perkembangan';
+    judulPerkembangan.textContent = '💙 Perkembangan Belajarmu';
+
+    const isiPerkembangan = document.createElement('p');
+
+    let keterangan = 'Terus semangat belajar dan tingkatkan pemahamanmu!';
+
+    if(terakhir.nilai >= 80){
+      keterangan =
+        'Bagus sekali! Pemahamanmu tentang pertemanan sehat sudah sangat baik. Pertahankan ya!';
+    }else if(terakhir.nilai >= 60){
+      keterangan =
+        'Bagus! Kamu sudah memahami beberapa hal tentang pertemanan sehat. Terus tingkatkan belajarmu!';
+    }else{
+      keterangan =
+        'Jangan menyerah! Kamu bisa mempelajari kembali materi pertemanan sehat lalu mencoba kuis lagi.';
+    }
+
+    if(jumlah >= 2){
+
+      const sebelumnya = hasil[hasil.length - 2];
+      const selisih = terakhir.nilai - sebelumnya.nilai;
+
+      if(selisih > 0){
+        keterangan +=
+          ' Nilaimu meningkat ' + selisih + ' poin dibandingkan kuis sebelumnya.';
+      }else if(selisih < 0){
+        keterangan +=
+          ' Nilaimu turun ' + Math.abs(selisih) + ' poin dibandingkan kuis sebelumnya. Tetap semangat berlatih!';
+      }else{
+        keterangan +=
+          ' Nilaimu sama dengan kuis sebelumnya. Terus berusaha agar semakin baik!';
+      }
+
+    }
+
+    isiPerkembangan.textContent = keterangan;
+
+    kotakPerkembangan.appendChild(judulPerkembangan);
+    kotakPerkembangan.appendChild(isiPerkembangan);
+
+    keteranganPerkembangan.replaceChildren(kotakPerkembangan);
+
+    // RIWAYAT KUIS
+    const riwayatTerbaru = [...hasil].reverse();
+
+    riwayatTerbaru.forEach((item,index) => {
+
+      const kotak = document.createElement('div');
+      kotak.className = 'hasil-item';
+
+      const nomor = jumlah - index;
+
+      const judul = document.createElement('strong');
+      judul.textContent = 'Kuis ke-' + nomor;
+
+      const nilai = document.createElement('p');
+      nilai.textContent = 'Nilai: ' + item.nilai + '/100';
+
+      const benar = document.createElement('p');
+      benar.textContent =
+        'Jawaban benar: ' + item.jumlah_benar + ' dari ' + item.total_soal + ' soal';
+
+      const tanggal = document.createElement('p');
+
+      if(item.created_at){
+
+        tanggal.textContent = 'Tanggal: ' +
+          new Date(item.created_at).toLocaleString('id-ID');
+
+      }else{
+
+        tanggal.textContent = 'Tanggal: Tidak tersedia';
+
+      }
+
+      const batang = document.createElement('div');
+      batang.className = 'batang';
+
+      const isiBatang = document.createElement('div');
+      isiBatang.className = 'isi-batang';
+      isiBatang.style.width = Math.max(0,Math.min(100,item.nilai)) + '%';
+
+      batang.appendChild(isiBatang);
+
+      kotak.appendChild(judul);
+      kotak.appendChild(nilai);
+      kotak.appendChild(benar);
+      kotak.appendChild(tanggal);
+      kotak.appendChild(batang);
+
+      riwayatKuis.appendChild(kotak);
+
+    });
+
+  }catch(error){
+
+    pesanHasil.textContent =
+      'Hasil kuis belum dapat dimuat. Silakan periksa pengaturan data hasil kuis.';
+
+    riwayatKuis.textContent = error.message;
 
   }
 
