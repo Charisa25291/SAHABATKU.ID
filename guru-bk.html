@@ -59,7 +59,7 @@ select,textarea{
 
 textarea{min-height:90px;resize:vertical}
 
-#pesan,#pesanAngket{
+#pesan,#pesanAngket,#pesanKuis{
   color:#315caa;
   font-weight:bold;
   line-height:1.6;
@@ -104,6 +104,11 @@ th{background:#e8f0ff}
 
 .jawaban-item strong{color:#315caa}
 
+.nilai{
+  font-weight:bold;
+  color:#315caa;
+}
+
 </style>
 </head>
 
@@ -119,7 +124,7 @@ th{background:#e8f0ff}
 
 <div class="card">
   <h2>Selamat Datang, Guru BK!</h2>
-  <p>Di halaman ini Guru BK dapat membaca permintaan bantuan siswa, memberikan tanggapan, memperbarui status penanganan, dan melihat hasil angket siswa.</p>
+  <p>Di halaman ini Guru BK dapat membaca permintaan bantuan siswa, memberikan tanggapan, memperbarui status penanganan, serta melihat hasil angket dan kuis siswa.</p>
 
   <button id="muat">Muat Data Permintaan</button>
   <button id="keluar">Keluar</button>
@@ -178,6 +183,36 @@ th{background:#e8f0ff}
   </div>
 </div>
 
+<div class="card">
+  <h2>📝 Rekap Hasil Kuis Siswa</h2>
+  <p class="keterangan">
+    Guru BK dapat melihat nama siswa, email, nilai kuis, jumlah jawaban benar, total soal, dan tanggal pengerjaan. Riwayat pengerjaan kuis siswa juga ditampilkan.
+  </p>
+
+  <button id="muatKuis">Muat Ulang Hasil Kuis</button>
+
+  <p id="pesanKuis">Memuat hasil kuis...</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Siswa</th>
+          <th>Email</th>
+          <th>Nilai</th>
+          <th>Jawaban Benar</th>
+          <th>Total Soal</th>
+          <th>Tanggal Pengerjaan</th>
+        </tr>
+      </thead>
+
+      <tbody id="daftarKuis">
+        <tr><td colspan="6">Memuat data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 </div>
 
 <script type="module">
@@ -189,6 +224,9 @@ const identitas = document.getElementById('identitas');
 
 const pesanAngket = document.getElementById('pesanAngket');
 const daftarAngket = document.getElementById('daftarAngket');
+
+const pesanKuis = document.getElementById('pesanKuis');
+const daftarKuis = document.getElementById('daftarKuis');
 
 let akunGuru = null;
 let aksesSiap = false;
@@ -236,7 +274,10 @@ async function periksaAkun(){
 
 function buatSel(teks){
   const td = document.createElement('td');
-  td.textContent = teks || '-';
+  td.textContent =
+    teks === null || teks === undefined || teks === ''
+      ? '-'
+      : String(teks);
   return td;
 }
 
@@ -498,12 +539,90 @@ async function muatHasilAngket(){
     ' hasil angket siswa.';
 }
 
+// MEMUAT HASIL KUIS SISWA
+async function muatHasilKuis(){
+
+  if(!aksesSiap){
+    pesanKuis.textContent =
+      'Akses Guru BK belum terverifikasi.';
+    return;
+  }
+
+  pesanKuis.textContent =
+    'Sedang mengambil hasil kuis siswa...';
+
+  daftarKuis.innerHTML =
+    '<tr><td colspan="6">Mengambil data...</td></tr>';
+
+  const {data,error} = await supabase
+    .from('hasil_kuis')
+    .select('id,user_id,nilai,jumlah_benar,total_soal,nama,email,created_at')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    daftarKuis.innerHTML =
+      '<tr><td colspan="6">Hasil kuis gagal dimuat.</td></tr>';
+
+    pesanKuis.textContent =
+      'Gagal memuat hasil kuis: ' + error.message;
+
+    console.error('Kesalahan hasil kuis:',error);
+    return;
+  }
+
+  if(!data || data.length===0){
+    daftarKuis.innerHTML =
+      '<tr><td colspan="6">Belum ada siswa yang mengerjakan kuis.</td></tr>';
+
+    pesanKuis.textContent =
+      'Belum ada hasil kuis yang tersimpan.';
+    return;
+  }
+
+  daftarKuis.innerHTML = '';
+
+  data.forEach(item=>{
+
+    const baris = document.createElement('tr');
+
+    baris.appendChild(buatSel(item.nama));
+    baris.appendChild(buatSel(item.email));
+
+    const kolomNilai = buatSel(
+      item.nilai === null || item.nilai === undefined
+        ? '-'
+        : item.nilai + '/100'
+    );
+
+    kolomNilai.className = 'nilai';
+    baris.appendChild(kolomNilai);
+
+    baris.appendChild(buatSel(item.jumlah_benar));
+    baris.appendChild(buatSel(item.total_soal));
+
+    const tanggal = item.created_at
+      ? new Date(item.created_at).toLocaleString('id-ID')
+      : '-';
+
+    baris.appendChild(buatSel(tanggal));
+
+    daftarKuis.appendChild(baris);
+  });
+
+  pesanKuis.textContent =
+    'Berhasil memuat ' + data.length +
+    ' riwayat pengerjaan kuis siswa.';
+}
+
 // TOMBOL MUAT DATA
 document.getElementById('muat')
   .addEventListener('click',muatData);
 
 document.getElementById('muatAngket')
   .addEventListener('click',muatHasilAngket);
+
+document.getElementById('muatKuis')
+  .addEventListener('click',muatHasilKuis);
 
 // TOMBOL KELUAR
 document.getElementById('keluar')
@@ -517,20 +636,29 @@ document.getElementById('keluar')
 
 // JALANKAN SAAT HALAMAN DIBUKA
 async function mulai(){
+
   const berhasil = await periksaAkun();
 
   if(berhasil){
     await muatData();
     await muatHasilAngket();
+    await muatHasilKuis();
   }else{
+
     daftar.innerHTML =
       '<tr><td colspan="5">Tidak dapat mengakses data.</td></tr>';
 
     daftarAngket.innerHTML =
       '<tr><td colspan="5">Tidak dapat mengakses hasil angket.</td></tr>';
 
+    daftarKuis.innerHTML =
+      '<tr><td colspan="6">Tidak dapat mengakses hasil kuis.</td></tr>';
+
     if(!pesan.textContent.includes('Silakan login')){
       pesanAngket.textContent =
+        'Akses Guru BK tidak tersedia.';
+
+      pesanKuis.textContent =
         'Akses Guru BK tidak tersedia.';
     }
   }
