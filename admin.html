@@ -51,7 +51,7 @@ th,td{
 }
 th{background:#f1f5ff}
 .small{color:#64748b;font-size:13px}
-#pesan,#pesanAngket{
+#pesan,#pesanAngket,#pesanKuis{
   margin:12px 0;
   color:#315cba;
   overflow-wrap:anywhere;
@@ -66,9 +66,11 @@ th{background:#f1f5ff}
   min-width:220px;
 }
 .jawaban-item strong{color:#315cba}
+.nilai{font-weight:bold;color:#315cba}
 @media(max-width:650px){
   table{min-width:700px}
   .angket-table{min-width:950px}
+  .kuis-table{min-width:850px}
 }
 </style>
 </head>
@@ -78,7 +80,7 @@ th{background:#f1f5ff}
 
 <header>
   <h1>Admin Sahabatku.id</h1>
-  <p>Kelola pendaftaran dan lihat hasil angket siswa</p>
+  <p>Kelola pendaftaran dan lihat hasil angket serta kuis siswa</p>
   <button class="logout" onclick="keluar()">Keluar</button>
 </header>
 
@@ -138,6 +140,38 @@ th{background:#f1f5ff}
   </div>
 </div>
 
+<div class="card">
+  <h2>📝 Rekap Hasil Kuis Siswa</h2>
+  <p class="small">
+    Admin dapat melihat nama siswa, email, nilai kuis, jumlah jawaban benar,
+    total soal, dan tanggal pengerjaan. Riwayat pengerjaan kuis juga ditampilkan.
+  </p>
+
+  <button class="refresh" onclick="muatHasilKuis()">
+    Muat Ulang Hasil Kuis
+  </button>
+
+  <p id="pesanKuis">Menunggu pemeriksaan akses Admin...</p>
+
+  <div class="tablewrap">
+    <table class="kuis-table">
+      <thead>
+        <tr>
+          <th>Nama Siswa</th>
+          <th>Email</th>
+          <th>Nilai</th>
+          <th>Jawaban Benar</th>
+          <th>Total Soal</th>
+          <th>Tanggal Pengerjaan</th>
+        </tr>
+      </thead>
+      <tbody id="daftarKuis">
+        <tr><td colspan="6">Memuat hasil kuis...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 </div>
 
 <script type="module">
@@ -150,8 +184,12 @@ const supabase = createClient(
 
 const pesan = document.getElementById('pesan');
 const daftar = document.getElementById('daftar');
+
 const pesanAngket = document.getElementById('pesanAngket');
 const daftarAngket = document.getElementById('daftarAngket');
+
+const pesanKuis = document.getElementById('pesanKuis');
+const daftarKuis = document.getElementById('daftarKuis');
 
 let adminSiap = false;
 
@@ -193,6 +231,7 @@ async function periksaAdmin(){
 
   await muatPendaftaran();
   await muatHasilAngket();
+  await muatHasilKuis();
 }
 
 // MEMUAT PENDAFTARAN
@@ -521,6 +560,89 @@ window.muatHasilAngket = async function(){
   pesanAngket.textContent =
     'Berhasil memuat '+data.length+
     ' hasil angket siswa.';
+};
+
+// MEMUAT HASIL KUIS SISWA
+window.muatHasilKuis = async function(){
+
+  if(!adminSiap){
+    pesanKuis.textContent =
+      'Akses Admin belum terverifikasi.';
+    return;
+  }
+
+  pesanKuis.textContent =
+    'Sedang mengambil hasil kuis siswa...';
+
+  daftarKuis.innerHTML =
+    '<tr><td colspan="6">Mengambil data...</td></tr>';
+
+  const {data,error} = await supabase
+    .from('hasil_kuis')
+    .select('id,user_id,nilai,jumlah_benar,total_soal,nama,email,created_at')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    daftarKuis.innerHTML =
+      '<tr><td colspan="6">Hasil kuis gagal dimuat.</td></tr>';
+
+    pesanKuis.textContent =
+      'Gagal memuat hasil kuis: '+error.message;
+
+    console.error('Kesalahan hasil kuis:',error);
+    return;
+  }
+
+  if(!data || data.length===0){
+    daftarKuis.innerHTML =
+      '<tr><td colspan="6">Belum ada siswa yang mengerjakan kuis.</td></tr>';
+
+    pesanKuis.textContent =
+      'Belum ada hasil kuis yang tersimpan.';
+    return;
+  }
+
+  daftarKuis.innerHTML = '';
+
+  data.forEach(item=>{
+    const tr = document.createElement('tr');
+
+    function buatKolom(nilai){
+      const td = document.createElement('td');
+      td.textContent =
+        nilai === null || nilai === undefined || nilai === ''
+          ? '-'
+          : String(nilai);
+      return td;
+    }
+
+    tr.appendChild(buatKolom(item.nama));
+    tr.appendChild(buatKolom(item.email));
+
+    const kolomNilai = buatKolom(
+      item.nilai === null || item.nilai === undefined
+        ? '-'
+        : item.nilai + '/100'
+    );
+
+    kolomNilai.className = 'nilai';
+    tr.appendChild(kolomNilai);
+
+    tr.appendChild(buatKolom(item.jumlah_benar));
+    tr.appendChild(buatKolom(item.total_soal));
+
+    const tanggal = item.created_at
+      ? new Date(item.created_at).toLocaleString('id-ID')
+      : '-';
+
+    tr.appendChild(buatKolom(tanggal));
+
+    daftarKuis.appendChild(tr);
+  });
+
+  pesanKuis.textContent =
+    'Berhasil memuat '+data.length+
+    ' riwayat pengerjaan kuis siswa.';
 }
 
 // KELUAR
