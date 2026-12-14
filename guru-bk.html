@@ -46,6 +46,11 @@ th{background:#f4f7fc;color:#526078}
 .bar{height:100%;background:#4778d5;border-radius:10px}
 .empty{text-align:center;padding:28px;color:#8793a7}
 .notice{padding:12px;border-radius:9px;background:#fff7df;color:#80601b;margin:12px 0;font-size:13px}
+.form-materi{border:1px solid #dce6f5;background:#f8faff;padding:20px;border-radius:12px;margin-top:18px}
+.form-materi[hidden]{display:none!important}
+.form-materi h3{color:#315cba;margin-top:0}
+.tombol-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.judul-materi{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:800px){
  .sidebar{position:relative;width:100%;height:auto;bottom:auto;padding:12px}
  .logo{margin:5px 8px 12px}
@@ -155,10 +160,56 @@ th{background:#f4f7fc;color:#526078}
 
   <section id="materi" class="section">
     <div class="card">
-      <h2>Materi Pembelajaran</h2>
-      <p class="muted">Materi bimbingan dan konseling yang tersedia untuk siswa.</p>
-      <button onclick="muatMateri()">↻ Perbarui</button>
-      <div id="daftarMateri"></div>
+      <div class="judul-materi">
+        <div>
+          <h2>Kelola Materi Pembelajaran</h2>
+          <p class="muted">Guru BK dapat menambahkan, mengedit, dan menghapus materi pembelajaran siswa.</p>
+        </div>
+        <button class="btn-green" onclick="tambahMateri()">+ Tambah Materi</button>
+      </div>
+
+      <div id="formMateri" class="form-materi" hidden>
+        <h3 id="judulFormMateri">Tambah Materi Baru</h3>
+
+        <form id="formInputMateri">
+          <label>Judul Materi *</label>
+          <input id="mTitle" type="text" placeholder="Masukkan judul materi" required>
+
+          <label>Teori *</label>
+          <textarea id="mTheory" placeholder="Tuliskan teori atau pengertian materi" required></textarea>
+
+          <label>Tujuan Pembelajaran *</label>
+          <textarea id="mObjectives" placeholder="Tuliskan tujuan pembelajaran" required></textarea>
+
+          <label>Isi Materi *</label>
+          <textarea id="mContent" placeholder="Tuliskan isi materi secara lengkap" required></textarea>
+
+          <label>Contoh</label>
+          <textarea id="mExamples" placeholder="Tuliskan contoh yang berkaitan dengan materi"></textarea>
+
+          <label>Penerapan</label>
+          <textarea id="mApplication" placeholder="Tuliskan cara menerapkan materi dalam kehidupan sehari-hari"></textarea>
+
+          <label>Refleksi</label>
+          <textarea id="mReflection" placeholder="Tuliskan pertanyaan refleksi untuk siswa"></textarea>
+
+          <label>Referensi</label>
+          <textarea id="mReferensi" placeholder="Tuliskan sumber atau referensi materi"></textarea>
+
+          <div class="tombol-aksi">
+            <button type="submit" class="btn-green" id="tombolSimpanMateri">Simpan Materi</button>
+            <button type="button" class="btn-light" onclick="batalMateri()">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <hr style="border:0;border-top:1px solid #edf0f5;margin:22px 0">
+
+      <div class="judul-materi">
+        <h3>Daftar Materi</h3>
+        <button class="btn-light" onclick="muatMateri()">↻ Perbarui</button>
+      </div>
+      <div id="daftarMateri"><p class="empty">Memuat materi...</p></div>
     </div>
   </section>
 </main>
@@ -172,6 +223,7 @@ let dataBantuan = [];
 let dataAngket = [];
 let dataKuis = [];
 let dataMateri = [];
+let materiSedangDiedit = null;
 
 window.bukaHalaman = function(id,tombol){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
@@ -185,7 +237,7 @@ window.bukaHalaman = function(id,tombol){
     angket:'Hasil Angket Siswa',
     analisis:'Analisis Angket',
     kuis:'Rekap Kuis Siswa',
-    materi:'Materi Pembelajaran'
+    materi:'Kelola Materi Pembelajaran'
   };
   $('judulHalaman').textContent=judul[id];
 
@@ -207,10 +259,13 @@ async function periksaAkun(){
   const {data:roles,error:roleError}=await supabase
     .from('user_roles')
     .select('role')
-    .eq('user_id',user.id)
-    .eq('role','guru_bk');
+    .eq('user_id',user.id);
 
-  if(roleError || !roles || roles.length===0){
+  const punyaAkses=(roles||[]).some(r=>
+    String(r.role||'').trim().toLowerCase()==='guru_bk'
+  );
+
+  if(roleError || !punyaAkses){
     alert('Akun ini tidak memiliki akses Guru BK.');
     await supabase.auth.signOut();
     location.href='auth.html?role=guru_bk';
@@ -470,13 +525,133 @@ window.muatKuis=async function(){
   `).join('');
 };
 
+/* FITUR KELOLA MATERI GURU BK */
+
+window.tambahMateri=function(){
+  materiSedangDiedit=null;
+  $('formInputMateri').reset();
+  $('judulFormMateri').textContent='Tambah Materi Baru';
+  $('tombolSimpanMateri').textContent='Simpan Materi';
+  $('formMateri').hidden=false;
+  $('formMateri').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+window.batalMateri=function(){
+  materiSedangDiedit=null;
+  $('formInputMateri').reset();
+  $('formMateri').hidden=true;
+};
+
+window.editMateri=function(id){
+  const m=dataMateri.find(x=>String(x.id)===String(id));
+  if(!m){
+    alert('Materi tidak ditemukan. Silakan perbarui daftar materi.');
+    return;
+  }
+
+  materiSedangDiedit=id;
+
+  $('mTitle').value=m.title||'';
+  $('mTheory').value=m.theory||'';
+  $('mObjectives').value=m.objectives||'';
+  $('mContent').value=m.content||'';
+  $('mExamples').value=m.examples||'';
+  $('mApplication').value=m.application||'';
+  $('mReflection').value=m.reflection||'';
+  $('mReferensi').value=m.referensi||'';
+
+  $('judulFormMateri').textContent='Edit Materi';
+  $('tombolSimpanMateri').textContent='Simpan Perubahan';
+  $('formMateri').hidden=false;
+  $('formMateri').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+$('formInputMateri').addEventListener('submit',async function(e){
+  e.preventDefault();
+
+  const payload={
+    title:$('mTitle').value.trim(),
+    theory:$('mTheory').value.trim(),
+    objectives:$('mObjectives').value.trim(),
+    content:$('mContent').value.trim(),
+    examples:$('mExamples').value.trim(),
+    application:$('mApplication').value.trim(),
+    reflection:$('mReflection').value.trim(),
+    referensi:$('mReferensi').value.trim()
+  };
+
+  if(!payload.title||!payload.theory||!payload.objectives||!payload.content){
+    alert('Judul, teori, tujuan pembelajaran, dan isi materi wajib diisi.');
+    return;
+  }
+
+  const tombol=$('tombolSimpanMateri');
+  tombol.disabled=true;
+  tombol.textContent='Menyimpan...';
+
+  let hasil;
+
+  if(materiSedangDiedit){
+    hasil=await supabase
+      .from('materials')
+      .update(payload)
+      .eq('id',materiSedangDiedit);
+  }else{
+    hasil=await supabase
+      .from('materials')
+      .insert([payload]);
+  }
+
+  tombol.disabled=false;
+  tombol.textContent=materiSedangDiedit?'Simpan Perubahan':'Simpan Materi';
+
+  if(hasil.error){
+    alert('Gagal menyimpan materi: '+hasil.error.message);
+    return;
+  }
+
+  alert(materiSedangDiedit?'Materi berhasil diperbarui!':'Materi berhasil ditambahkan!');
+
+  materiSedangDiedit=null;
+  $('formInputMateri').reset();
+  $('formMateri').hidden=true;
+
+  await muatMateri();
+});
+
+window.hapusMateri=async function(id){
+  const m=dataMateri.find(x=>String(x.id)===String(id));
+
+  if(!m)return;
+
+  if(!confirm('Apakah kamu yakin ingin menghapus materi "'+m.title+'"?'))return;
+
+  const {error}=await supabase
+    .from('materials')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    alert('Gagal menghapus materi: '+error.message);
+    return;
+  }
+
+  alert('Materi berhasil dihapus.');
+
+  if(String(materiSedangDiedit)===String(id)){
+    batalMateri();
+  }
+
+  await muatMateri();
+};
+
 window.muatMateri=async function(){
   $('daftarMateri').innerHTML='<p class="empty">Memuat materi...</p>';
 
   const {data,error}=await supabase
     .from('materials')
     .select('id,title,theory,objectives,content,examples,application,reflection,referensi,created_at')
-    .order('created_at',{ascending:true});
+    .order('created_at',{ascending:false});
 
   if(error){
     $('daftarMateri').innerHTML='<p class="empty">Gagal mengambil materi: '+aman(error.message)+'</p>';
@@ -487,7 +662,7 @@ window.muatMateri=async function(){
   $('jMateri').textContent=dataMateri.length;
 
   if(!dataMateri.length){
-    $('daftarMateri').innerHTML='<p class="empty">Belum ada materi. Silakan tambahkan melalui halaman Admin.</p>';
+    $('daftarMateri').innerHTML='<p class="empty">Belum ada materi. Klik Tambah Materi untuk membuat materi baru.</p>';
     return;
   }
 
@@ -501,6 +676,11 @@ window.muatMateri=async function(){
       <p><b>Penerapan:</b><br>${aman(m.application||'-').replace(/\n/g,'<br>')}</p>
       <p><b>Refleksi:</b><br>${aman(m.reflection||'-').replace(/\n/g,'<br>')}</p>
       <p><b>Referensi:</b><br>${aman(m.referensi||'-').replace(/\n/g,'<br>')}</p>
+      <p class="muted">Dibuat: ${tanggal(m.created_at)}</p>
+      <div class="tombol-aksi">
+        <button onclick="editMateri('${m.id}')">✏️ Edit</button>
+        <button class="btn-red" onclick="hapusMateri('${m.id}')">🗑️ Hapus</button>
+      </div>
     </div>
   `).join('');
 };
