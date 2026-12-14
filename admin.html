@@ -4,1178 +4,784 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Sahabatku.id</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
-  font-family:Arial,sans-serif;
-  background:#edf4ff;
-  margin:0;
-  color:#24324a;
-  padding:20px;
-}
-
-.container{max-width:1100px;margin:auto}
-
-header{
-  background:#315cba;
-  color:white;
-  padding:22px;
-  border-radius:15px;
-  margin-bottom:20px;
-}
-
-.card{
-  background:white;
-  padding:20px;
-  border-radius:14px;
-  margin-bottom:18px;
-  box-shadow:0 3px 12px #0001;
-}
-
-h2{color:#315cba}
-
-button{
-  border:0;
-  padding:10px 14px;
-  border-radius:8px;
-  cursor:pointer;
-  margin:4px;
-}
-
-.approve{background:#16834b;color:white}
-.reject,.kick{background:#c83d3d;color:white}
-.refresh{background:#315cba;color:white}
-.logout{background:white;color:#315cba}
-
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#24324a}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:white;border-right:1px solid #e5eaf3;padding:22px 15px;display:flex;flex-direction:column;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;padding:5px 10px 25px;color:#315cba}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:#eaf1ff;display:grid;place-items:center;font-size:23px}
+.brand h2{font-size:18px;margin:0}
+.brand small{display:block;color:#64748b;font-size:11px;margin-top:4px}
+.nav-title{font-size:10px;letter-spacing:1px;color:#94a3b8;font-weight:bold;padding:12px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:#52627b;padding:12px;border-radius:10px;margin:3px 0;font-size:14px;cursor:pointer}
+.nav button:hover,.nav button.active{background:#edf3ff;color:#315cba;font-weight:bold}
+.nav button span{font-size:18px;width:22px}
+.side-bottom{margin-top:auto;border-top:1px solid #e5eaf3;padding-top:14px}
+.main{margin-left:245px;padding:28px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+.topbar h1{font-size:25px;margin:0;color:#20365f}
+.topbar p{margin:7px 0 0;color:#64748b;font-size:13px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:white;border:1px solid #e5eaf3;border-radius:16px;padding:21px;margin-bottom:18px;box-shadow:0 4px 16px #24324a08}
+.card h2{font-size:18px;color:#20365f;margin:0 0 8px}
+.sub{color:#64748b;font-size:13px;line-height:1.6;margin:0 0 15px}
+.page{display:none}
+.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat{background:white;border:1px solid #e5eaf3;border-radius:15px;padding:18px}
+.stat .ico{font-size:21px}
+.stat p{font-size:12px;color:#64748b;margin:10px 0 7px}
+.stat strong{font-size:27px;color:#315cba}
+button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:bold;font-size:13px}
+.primary{background:#315cba;color:white}
+.green{background:#16834b;color:white}
+.red{background:#c83d3d;color:white}
+.light{background:#edf3ff;color:#315cba}
+.gray{background:#eef1f6;color:#475569}
+.white{background:white;color:#315cba}
 button:disabled{opacity:.5;cursor:not-allowed}
-
-table{
-  width:100%;
-  border-collapse:collapse;
-}
-
-th,td{
-  padding:11px;
-  border-bottom:1px solid #ddd;
-  text-align:left;
-  vertical-align:top;
-}
-
-th{background:#f1f5ff}
-
-.small{color:#64748b;font-size:13px}
-
-#pesan,#pesanAngket,#pesanKuis{
-  margin:12px 0;
-  color:#315cba;
-  overflow-wrap:anywhere;
-  white-space:pre-wrap;
-}
-
 .tablewrap{overflow-x:auto}
-
-.jawaban-item{
-  padding:8px;
-  margin-bottom:6px;
-  background:#f1f5ff;
-  border-radius:7px;
-  min-width:220px;
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #e5eaf3;text-align:left;vertical-align:top;font-size:13px}
+th{background:#f5f8ff;color:#52627b}
+.small{font-size:12px;color:#64748b}
+.message{font-size:13px;color:#315cba;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.gridstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.metric{background:#f2f6ff;border:1px solid #e0eaff;border-radius:12px;padding:14px}
+.metric span{display:block;color:#64748b;font-size:12px}
+.metric strong{display:block;color:#315cba;font-size:24px;margin-top:7px}
+.answer{background:#f3f6fc;border-radius:8px;padding:8px;margin:5px 0;min-width:220px;line-height:1.5}
+.question{background:#f8faff;border:1px solid #e5eaf3;border-radius:12px;padding:14px;margin:12px 0}
+.question h3{font-size:14px;color:#315cba;margin:0 0 10px}
+.bar{height:12px;border-radius:20px;background:#e5ebf5;overflow:hidden}
+.bar>i{display:block;height:100%;background:#4778d1}
+.barline{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:9px 0 5px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:bold;color:#475569}
+input,textarea{font:inherit;border:1px solid #d7dfeb;border-radius:9px;padding:11px;background:white;color:#24324a;width:100%}
+textarea{min-height:100px;resize:vertical;line-height:1.5}
+.material-item{border:1px solid #e5eaf3;border-radius:12px;padding:15px;margin:10px 0}
+.material-item h3{margin:0 0 7px;color:#315cba}
+.empty{background:#f4f7fc;padding:14px;border-radius:9px;color:#64748b;font-size:13px}
+.note{background:#fff8e8;border-left:4px solid #e5a52c;border-radius:7px;padding:12px;color:#70551e;font-size:12px;margin-top:14px}
+#laporanCetak{display:none}
+@media(max-width:900px){
+.sidebar{width:210px}.main{margin-left:210px;padding:20px}
+.stats{grid-template-columns:repeat(2,1fr)}
 }
-
-.jawaban-item strong{color:#315cba}
-
-.nilai{
-  font-weight:bold;
-  color:#315cba;
-}
-
-.ringkasan{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
-  gap:12px;
-  margin:18px 0;
-}
-
-.ringkasan-item{
-  background:#f1f5ff;
-  border-radius:12px;
-  padding:16px;
-  border:1px solid #dce8ff;
-}
-
-.ringkasan-item p{
-  color:#64748b;
-  font-size:13px;
-  margin:0 0 8px;
-}
-
-.ringkasan-item strong{
-  display:block;
-  color:#315cba;
-  font-size:25px;
-}
-
-.analisis-pertanyaan{
-  background:#f8faff;
-  border:1px solid #e0e9fa;
-  border-radius:12px;
-  padding:15px;
-  margin:12px 0;
-}
-
-.analisis-pertanyaan h3{
-  font-size:15px;
-  color:#315cba;
-  margin-top:0;
-}
-
-.baris-jawaban{margin:12px 0}
-
-.baris-jawaban-info{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  font-size:13px;
-  margin-bottom:5px;
-}
-
-.batang{
-  height:13px;
-  background:#e4ebf7;
-  border-radius:20px;
-  overflow:hidden;
-}
-
-.isi-batang{
-  height:100%;
-  background:#4778d1;
-  border-radius:20px;
-}
-
-.catatan{
-  background:#fff8e8;
-  border-left:4px solid #e5a52c;
-  padding:12px;
-  border-radius:7px;
-  color:#70551e;
-  font-size:13px;
-  margin-top:14px;
-}
-
-.kosong{
-  background:#f1f5ff;
-  border-radius:9px;
-  padding:15px;
-  color:#64748b;
-}
-
-/* LAPORAN CETAK */
-
-#laporanCetak{
-  display:none;
-}
-
-.catatan-laporan{
-  margin-top:25px;
-  font-size:12px;
-}
-
 @media(max-width:650px){
-  body{padding:12px}
-  .card{padding:14px}
-  table{min-width:700px}
-  .angket-table{min-width:950px}
-  .kuis-table{min-width:850px}
-  .ringkasan-item strong{font-size:22px}
+.sidebar{position:relative;width:100%;height:auto;padding:12px;inset:auto}
+.brand{padding:5px 8px 12px}
+.nav-title{padding-top:8px}
+.nav{display:flex;overflow-x:auto;gap:4px}
+.nav button{white-space:nowrap;width:auto;flex-shrink:0;padding:10px}
+.side-bottom{display:flex;border-top:0;padding-top:5px;margin-top:4px}
+.main{margin:0;padding:14px}
+.topbar{align-items:flex-start;flex-direction:column}
+.topbar h1{font-size:22px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:15px}
+.formgrid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
 }
-
 @media print{
-  @page{
-    size:A4;
-    margin:15mm;
-  }
-
-  body{
-    background:white !important;
-    padding:0 !important;
-    color:#24324a !important;
-  }
-
-  body *{
-    visibility:hidden !important;
-  }
-
-  #laporanCetak,
-  #laporanCetak *{
-    visibility:visible !important;
-  }
-
-  #laporanCetak{
-    display:block !important;
-    position:absolute !important;
-    left:0 !important;
-    top:0 !important;
-    width:100% !important;
-    background:white !important;
-    color:#24324a !important;
-  }
-
-  #laporanCetak h1{
-    text-align:center;
-    color:#315cba !important;
-    font-size:22px;
-  }
-
-  #laporanCetak h2{
-    color:#315cba !important;
-    margin-top:25px;
-  }
-
-  #laporanCetak .ringkasan-item{
-    border:1px solid #ddd;
-    break-inside:avoid;
-  }
-
-  #laporanCetak .analisis-pertanyaan{
-    break-inside:avoid;
-  }
-
-  #laporanCetak .catatan{
-    break-inside:avoid;
-  }
-
-  #laporanCetak .isi-batang{
-    print-color-adjust:exact;
-    -webkit-print-color-adjust:exact;
-  }
-
-  .catatan-laporan{
-    margin-top:25px;
-    font-size:12px;
-  }
+@page{size:A4;margin:15mm}
+body{background:white;padding:0}
+body *{visibility:hidden!important}
+#laporanCetak,#laporanCetak *{visibility:visible!important}
+#laporanCetak{display:block!important;position:absolute;left:0;top:0;width:100%;background:white}
+#laporanCetak h1,#laporanCetak h2{color:#315cba}
+.bar>i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
-
 <body>
-<div class="container">
 
-<header>
-  <h1>💙 Admin Sahabatku.id</h1>
-  <p>Kelola pendaftaran dan pantau hasil layanan BK siswa</p>
+<aside class="sidebar">
+ <div class="brand">
+  <div class="brand-mark">💙</div>
+  <div><h2>Sahabatku.id</h2><small>ADMIN PANEL</small></div>
+ </div>
+ <div class="nav-title">MENU UTAMA</div>
+ <nav class="nav">
+  <button class="active" data-page="beranda"><span>▦</span>Dashboard</button>
+  <button data-page="pendaftaran"><span>♙</span>Pendaftaran</button>
+  <button data-page="materi"><span>▤</span>Kelola Materi</button>
+  <button data-page="angket"><span>☷</span>Hasil Angket</button>
+  <button data-page="analisisAngketPage"><span>▥</span>Analisis Angket</button>
+  <button data-page="kuis"><span>✎</span>Hasil Kuis</button>
+  <button data-page="analisisKuisPage"><span>▧</span>Analisis Kuis</button>
+ </nav>
+ <div class="side-bottom">
+  <button class="gray" style="width:100%" onclick="keluar()">⇥ Keluar</button>
+ </div>
+</aside>
 
-  <button class="logout" onclick="keluar()">Keluar</button>
+<main class="main">
+ <div class="topbar">
+  <div>
+   <h1 id="judulHalaman">Dashboard Admin</h1>
+   <p>Kelola layanan bimbingan dan konseling Sahabatku.id</p>
+  </div>
+  <div class="top-actions">
+   <button class="green" onclick="cetakLaporan()">▣ Cetak Laporan PDF</button>
+  </div>
+ </div>
 
-  <button
-    type="button"
-    onclick="cetakLaporan()"
-    style="background:#16834b;color:white;font-weight:bold;padding:13px 18px;"
-  >
-    📄 CETAK / SIMPAN PDF
-  </button>
-</header>
+ <section id="beranda" class="page active">
+  <div class="card">
+   <h2>Selamat Datang, Admin! 💙</h2>
+   <p class="sub">Pantau aktivitas siswa, kelola akun, dan sediakan materi pembelajaran pertemanan sehat.</p>
+   <p id="email">Memeriksa akun...</p>
+   <p class="message" id="pesan">Menghubungkan ke database...</p>
+  </div>
+  <div class="stats">
+   <div class="stat"><div class="ico">♙</div><p>Pendaftaran aktif</p><strong id="statDaftar">-</strong></div>
+   <div class="stat"><div class="ico">☷</div><p>Pengisian angket</p><strong id="statAngket">-</strong></div>
+   <div class="stat"><div class="ico">✎</div><p>Pengerjaan kuis</p><strong id="statKuis">-</strong></div>
+   <div class="stat"><div class="ico">▤</div><p>Materi tersedia</p><strong id="statMateri">-</strong></div>
+  </div>
+  <div class="card">
+   <h2>Akses Cepat</h2>
+   <p class="sub">Pilih menu di sebelah kiri untuk mengelola bagian Sahabatku.id.</p>
+   <button class="primary" onclick="bukaHalaman('materi')">Kelola Materi</button>
+   <button class="light" onclick="bukaHalaman('pendaftaran')">Periksa Pendaftaran</button>
+  </div>
+ </section>
 
-<!-- INFORMASI ADMIN -->
-<div class="card">
-  <h2>Informasi Admin</h2>
-  <p id="email">Memeriksa akun...</p>
-  <p class="small">
-    Admin dapat menyetujui, menolak, dan mencabut sesi login pengguna.
-  </p>
-  <button class="refresh" onclick="muatPendaftaran()">Muat Ulang Pendaftaran</button>
-  <p id="pesan">Menghubungkan ke database...</p>
-</div>
-
-<!-- PENDAFTARAN -->
-<div class="card">
-  <h2>Daftar Pendaftaran</h2>
-  <div class="tablewrap">
+ <section id="pendaftaran" class="page">
+  <div class="card">
+   <h2>Daftar Pendaftaran</h2>
+   <p class="sub">Setujui atau tolak pendaftaran siswa dan Guru BK.</p>
+   <button class="primary" onclick="muatPendaftaran()">Muat Ulang Pendaftaran</button>
+   <p id="pesanPendaftaran" class="message"></p>
+   <div class="tablewrap">
     <table>
-      <thead>
-        <tr>
-          <th>Nama</th>
-          <th>Jenis Akun</th>
-          <th>Status</th>
-          <th>Tanggal</th>
-          <th>Tindakan</th>
-        </tr>
-      </thead>
-      <tbody id="daftar">
-        <tr><td colspan="5">Memuat data...</td></tr>
-      </tbody>
+     <thead><tr><th>Nama</th><th>Jenis Akun</th><th>Status</th><th>Tanggal</th><th>Tindakan</th></tr></thead>
+     <tbody id="daftar"><tr><td colspan="5">Memuat data...</td></tr></tbody>
     </table>
+   </div>
   </div>
-</div>
+ </section>
 
-<!-- HASIL ANGKET -->
-<div class="card">
-  <h2>Hasil Angket Siswa</h2>
-  <p class="small">
-    Berisi nama, email, kelas, tanggal pengisian, dan jawaban angket siswa.
-  </p>
-  <button class="refresh" onclick="muatHasilAngket()">Muat Ulang Hasil Angket</button>
-  <p id="pesanAngket">Menunggu pemeriksaan akses Admin...</p>
-  <div class="tablewrap">
-    <table class="angket-table">
-      <thead>
-        <tr>
-          <th>Nama Siswa</th>
-          <th>Email</th>
-          <th>Kelas</th>
-          <th>Tanggal Pengisian</th>
-          <th>Jawaban Angket</th>
-        </tr>
-      </thead>
-      <tbody id="daftarAngket">
-        <tr><td colspan="5">Memuat hasil angket...</td></tr>
-      </tbody>
+ <section id="materi" class="page">
+  <div class="card">
+   <h2 id="judulFormMateri">Tambah Materi Pembelajaran</h2>
+   <p class="sub">Lengkapi landasan teori, tujuan, penjelasan, contoh, penerapan, refleksi, dan referensi materi.</p>
+   <form id="formMateri">
+    <input type="hidden" id="materiId">
+    <div class="formgrid">
+     <div class="field full"><label>Judul materi *</label><input id="mJudul" required placeholder="Contoh: Mengenal Pertemanan Sehat"></div>
+     <div class="field full"><label>Landasan teori *</label><textarea id="mTeori" required placeholder="Tuliskan teori yang mendasari materi."></textarea></div>
+     <div class="field full"><label>Tujuan pembelajaran *</label><textarea id="mTujuan" required placeholder="Setelah mempelajari materi, siswa diharapkan mampu..."></textarea></div>
+     <div class="field full"><label>Penjelasan materi *</label><textarea id="mIsi" required placeholder="Tuliskan pembahasan materi dengan bahasa yang mudah dipahami siswa SMP."></textarea></div>
+     <div class="field"><label>Contoh sehari-hari</label><textarea id="mContoh" placeholder="Contoh situasi di sekolah atau pertemanan."></textarea></div>
+     <div class="field"><label>Cara menerapkan</label><textarea id="mPenerapan" placeholder="Langkah nyata yang dapat dilakukan siswa."></textarea></div>
+     <div class="field"><label>Refleksi diri</label><textarea id="mRefleksi" placeholder="Pertanyaan refleksi untuk siswa."></textarea></div>
+     <div class="field"><label>Daftar referensi</label><textarea id="mReferensi" placeholder="Penulis, tahun, judul, dan sumber."></textarea></div>
+    </div>
+    <p class="message" id="pesanMateri"></p>
+    <button class="primary" type="submit" id="simpanMateri">Simpan Materi</button>
+    <button class="gray" type="button" onclick="resetFormMateri()">Kosongkan Form</button>
+   </form>
+  </div>
+  <div class="card">
+   <h2>Daftar Materi</h2>
+   <p class="sub">Materi yang tersimpan akan ditampilkan pada halaman siswa.</p>
+   <button class="light" onclick="muatMateri()">Muat Ulang Materi</button>
+   <div id="daftarMateri"><p class="empty">Memuat materi...</p></div>
+  </div>
+ </section>
+
+ <section id="angket" class="page">
+  <div class="card">
+   <h2>Hasil Angket Siswa</h2>
+   <p class="sub">Nama, email, kelas, tanggal pengisian, dan jawaban angket siswa.</p>
+   <button class="primary" onclick="muatHasilAngket()">Muat Ulang Hasil Angket</button>
+   <p id="pesanAngket" class="message"></p>
+   <div class="tablewrap">
+    <table style="min-width:950px">
+     <thead><tr><th>Nama Siswa</th><th>Email</th><th>Kelas</th><th>Tanggal</th><th>Jawaban Angket</th></tr></thead>
+     <tbody id="daftarAngket"><tr><td colspan="5">Memuat hasil angket...</td></tr></tbody>
     </table>
+   </div>
   </div>
-</div>
+ </section>
 
-<!-- ANALISIS ANGKET -->
-<div class="card">
-  <h2>📊 Analisis Hasil Angket Siswa</h2>
-  <p class="small">
-    Rekap jumlah pengisian dan pilihan jawaban siswa pada setiap pertanyaan angket.
-  </p>
-  <button class="refresh" onclick="muatHasilAngket()">Perbarui Analisis Angket</button>
-  <div id="analisisAngket">
-    <p class="kosong">Menunggu data angket...</p>
+ <section id="analisisAngketPage" class="page">
+  <div class="card">
+   <h2>📊 Analisis Hasil Angket</h2>
+   <p class="sub">Rekap jumlah pengisian dan pilihan jawaban pada setiap pertanyaan.</p>
+   <button class="primary" onclick="muatHasilAngket()">Perbarui Analisis</button>
+   <div id="analisisAngket"><p class="empty">Menunggu data angket...</p></div>
   </div>
-</div>
+ </section>
 
-<!-- HASIL KUIS -->
-<div class="card">
-  <h2>📝 Rekap Hasil Kuis Siswa</h2>
-  <p class="small">
-    Admin dapat melihat nama siswa, email, nilai kuis, jumlah jawaban benar,
-    total soal, dan tanggal pengerjaan.
-  </p>
-  <button class="refresh" onclick="muatHasilKuis()">Muat Ulang Hasil Kuis</button>
-  <p id="pesanKuis">Menunggu pemeriksaan akses Admin...</p>
-  <div class="tablewrap">
-    <table class="kuis-table">
-      <thead>
-        <tr>
-          <th>Nama Siswa</th>
-          <th>Email</th>
-          <th>Nilai</th>
-          <th>Jawaban Benar</th>
-          <th>Total Soal</th>
-          <th>Tanggal Pengerjaan</th>
-        </tr>
-      </thead>
-      <tbody id="daftarKuis">
-        <tr><td colspan="6">Memuat hasil kuis...</td></tr>
-      </tbody>
+ <section id="kuis" class="page">
+  <div class="card">
+   <h2>Rekap Hasil Kuis Siswa</h2>
+   <p class="sub">Nilai, jumlah jawaban benar, total soal, dan tanggal pengerjaan.</p>
+   <button class="primary" onclick="muatHasilKuis()">Muat Ulang Hasil Kuis</button>
+   <p id="pesanKuis" class="message"></p>
+   <div class="tablewrap">
+    <table style="min-width:850px">
+     <thead><tr><th>Nama Siswa</th><th>Email</th><th>Nilai</th><th>Benar</th><th>Total Soal</th><th>Tanggal</th></tr></thead>
+     <tbody id="daftarKuis"><tr><td colspan="6">Memuat hasil kuis...</td></tr></tbody>
     </table>
+   </div>
   </div>
-</div>
+ </section>
 
-<!-- ANALISIS KUIS -->
-<div class="card">
-  <h2>📈 Analisis Hasil Kuis Siswa</h2>
-  <p class="small">
-    Ringkasan nilai dari seluruh pengerjaan kuis siswa.
-  </p>
-  <button class="refresh" onclick="muatHasilKuis()">Perbarui Analisis Kuis</button>
-  <div id="analisisKuis">
-    <p class="kosong">Menunggu data kuis...</p>
+ <section id="analisisKuisPage" class="page">
+  <div class="card">
+   <h2>📈 Analisis Hasil Kuis</h2>
+   <p class="sub">Ringkasan nilai dari seluruh pengerjaan kuis siswa.</p>
+   <button class="primary" onclick="muatHasilKuis()">Perbarui Analisis</button>
+   <div id="analisisKuis"><p class="empty">Menunggu data kuis...</p></div>
   </div>
-</div>
+ </section>
 
-<!-- HALAMAN KHUSUS LAPORAN -->
-<div id="laporanCetak">
-  <h1>LAPORAN HASIL ANALISIS SAHABATKU.ID</h1>
+ <div id="laporanCetak">
+  <h1 style="text-align:center">LAPORAN HASIL ANALISIS SAHABATKU.ID</h1>
   <p style="text-align:center">Rekap hasil angket dan kuis siswa</p>
   <p id="tanggalLaporan"></p>
-
   <h2>Analisis Hasil Angket Siswa</h2>
   <div id="isiLaporanAngket"></div>
-
   <h2>Analisis Hasil Kuis Siswa</h2>
   <div id="isiLaporanKuis"></div>
-
-  <p class="catatan-laporan">
-    Laporan ini merupakan rekap data pengisian angket dan pengerjaan kuis
-    siswa untuk mendukung pemantauan layanan Bimbingan dan Konseling.
-    Hasil rekap bukan merupakan diagnosis psikologis siswa.
-  </p>
-</div>
-
-</div>
+  <p class="small">Laporan ini merupakan rekap data pengisian angket dan pengerjaan kuis siswa. Hasil rekap bukan diagnosis psikologis siswa.</p>
+ </div>
+</main>
 
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const supabase = createClient(
-  'https://sjfctxortdrsydvjmsjm.supabase.co',
-  'sb_publishable_cvwHZ0XVotmmofbi-s-ogQ_ZiJslWHA'
+const supabase=createClient(
+ 'https://sjfctxortdrsydvjmsjm.supabase.co',
+ 'sb_publishable_cvwHZ0XVotmmofbi-s-ogQ_ZiJslWHA'
 );
 
-const pesan = document.getElementById('pesan');
-const daftar = document.getElementById('daftar');
-const pesanAngket = document.getElementById('pesanAngket');
-const daftarAngket = document.getElementById('daftarAngket');
-const pesanKuis = document.getElementById('pesanKuis');
-const daftarKuis = document.getElementById('daftarKuis');
-const analisisAngket = document.getElementById('analisisAngket');
-const analisisKuis = document.getElementById('analisisKuis');
-
-let adminSiap = false;
-let dataAngketTersimpan = [];
-let dataKuisTersimpan = [];
-
-/* FUNGSI BANTUAN */
-
-function buatKolom(nilai){
-  const td = document.createElement('td');
-  td.textContent =
-    nilai === null || nilai === undefined || nilai === ''
-      ? '-'
-      : String(nilai);
-  return td;
-}
-
-function formatTanggal(tanggal){
-  if(!tanggal)return '-';
-  const hasil = new Date(tanggal);
-  if(Number.isNaN(hasil.getTime()))return '-';
-  return hasil.toLocaleString('id-ID');
-}
-
-function buatRingkasan(judul,angka){
-  const kotak = document.createElement('div');
-  kotak.className = 'ringkasan-item';
-
-  const nama = document.createElement('p');
-  nama.textContent = judul;
-
-  const nilai = document.createElement('strong');
-  nilai.textContent = angka;
-
-  kotak.append(nama,nilai);
-  return kotak;
-}
-
-function tampilkanPesanAnalisis(wadah,pesanTeks){
-  wadah.replaceChildren();
-  const p = document.createElement('p');
-  p.className = 'kosong';
-  p.textContent = pesanTeks;
-  wadah.appendChild(p);
-}
-
-/* PEMERIKSAAN ADMIN */
-
-async function periksaAdmin(){
-  pesan.textContent = 'Memeriksa akun Admin...';
-
-  const {data:{user},error} = await supabase.auth.getUser();
-
-  if(error || !user){
-    pesan.textContent = 'Silakan login kembali sebagai Admin.';
-    setTimeout(()=>{
-      location.href='auth.html?role=admin';
-    },1500);
-    return;
-  }
-
-  document.getElementById('email').textContent =
-    'Login sebagai: ' + user.email;
-
-  const {data:roles,error:roleError} = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id',user.id);
-
-  if(roleError){
-    pesan.textContent = 'Gagal memeriksa hak akses: ' + roleError.message;
-    return;
-  }
-
-  if(!roles || !roles.some(r =>
-    String(r.role).trim().toLowerCase()==='admin'
-  )){
-    pesan.textContent = 'Akun ini tidak memiliki akses Admin.';
-    return;
-  }
-
-  adminSiap = true;
-  await muatPendaftaran();
-  await muatHasilAngket();
-  await muatHasilKuis();
-}
-
-/* MEMUAT PENDAFTARAN */
-
-window.muatPendaftaran = async function(){
-  if(!adminSiap){
-    pesan.textContent = 'Akses Admin belum terverifikasi.';
-    return;
-  }
-
-  pesan.textContent = 'Sedang memuat data pendaftaran...';
-  daftar.innerHTML = '<tr><td colspan="5">Mengambil data...</td></tr>';
-
-  const {data,error} = await supabase
-    .from('pendaftaran')
-    .select('id,user_id,nama,jenis_akun,status,created_at')
-    .neq('status','Dikeluarkan')
-    .order('created_at',{ascending:false});
-
-  if(error){
-    daftar.innerHTML = '<tr><td colspan="5">Data gagal dimuat.</td></tr>';
-    pesan.textContent = 'Gagal memuat data: ' + error.message;
-    console.error(error);
-    return;
-  }
-
-  if(!data || data.length===0){
-    daftar.innerHTML = '<tr><td colspan="5">Belum ada pendaftaran aktif.</td></tr>';
-    pesan.textContent = 'Tidak ada pendaftaran aktif.';
-    return;
-  }
-
-  daftar.innerHTML = '';
-
-  data.forEach(item=>{
-    const tr = document.createElement('tr');
-    tr.appendChild(buatKolom(item.nama));
-    tr.appendChild(buatKolom(item.jenis_akun));
-    tr.appendChild(buatKolom(item.status));
-    tr.appendChild(buatKolom(formatTanggal(item.created_at)));
-
-    const tindakan = document.createElement('td');
-    const statusAkun = String(item.status||'').trim().toLowerCase();
-    const jenisAkun = String(item.jenis_akun||'')
-      .trim().toLowerCase().replace(/\s+/g,'_');
-
-    if(statusAkun==='menunggu'){
-      const setuju = document.createElement('button');
-      setuju.textContent = 'Setujui';
-      setuju.className = 'approve';
-      setuju.onclick = ()=>ubahStatus(item,'Disetujui');
-
-      const tolak = document.createElement('button');
-      tolak.textContent = 'Tolak';
-      tolak.className = 'reject';
-      tolak.onclick = ()=>ubahStatus(item,'Ditolak');
-
-      tindakan.append(setuju,tolak);
-
-    }else if(
-      statusAkun==='disetujui' &&
-      ['siswa','guru_bk'].includes(jenisAkun)
-    ){
-      const keluarkan = document.createElement('button');
-      keluarkan.textContent = 'Keluarkan Akun';
-      keluarkan.className = 'kick';
-
-      if(!item.user_id){
-        keluarkan.disabled = true;
-        keluarkan.title = 'ID pengguna tidak tersedia';
-      }else{
-        keluarkan.onclick = ()=>keluarkanAkun(item);
-      }
-
-      tindakan.appendChild(keluarkan);
-    }else{
-      tindakan.textContent = 'Sudah diproses';
-    }
-
-    tr.appendChild(tindakan);
-    daftar.appendChild(tr);
-  });
-
-  pesan.textContent =
-    'Berhasil memuat ' + data.length + ' pendaftaran aktif.';
-};
-
-/* MENGUBAH STATUS PENDAFTARAN */
-
-async function ubahStatus(item,status){
-  const yakin = confirm(
-    'Yakin ingin '+status+' pendaftaran '+item.nama+'?'
-  );
-  if(!yakin)return;
-
-  pesan.textContent = 'Sedang memperbarui status...';
-
-  const {error} = await supabase
-    .from('pendaftaran')
-    .update({status:status})
-    .eq('id',item.id);
-
-  if(error){
-    pesan.textContent = 'Gagal mengubah status: ' + error.message;
-    return;
-  }
-
-  alert('Pendaftaran berhasil '+status+'.');
-  await muatPendaftaran();
-}
-
-/* MENGELUARKAN AKUN */
-
-async function keluarkanAkun(item){
-  const yakin = confirm(
-    'Yakin ingin mengeluarkan '+item.nama+' ('+item.jenis_akun+')?'
-  );
-  if(!yakin)return;
-
-  pesan.textContent = 'Sedang mencabut sesi login pengguna...';
-
-  try{
-    const {data,error} = await supabase.functions.invoke(
-      'rapid-task',
-      {body:{user_id:item.user_id}}
-    );
-
-    if(error){
-      let detail = '';
-      if(error.context instanceof Response){
-        try{
-          detail = await error.context.clone().text();
-        }catch(e){
-          detail = 'Gagal membaca respons server.';
-        }
-      }
-
-      pesan.textContent =
-        'GAGAL MENGELUARKAN AKUN\nPesan: '+
-        error.message+'\nDetail server: '+
-        (detail||'Tidak ada detail server.');
-
-      console.error('Detail Edge Function:',error);
-      return;
-    }
-
-    if(!data || !data.success){
-      pesan.textContent =
-        'Gagal: '+(data?.error||'Respons server tidak sesuai.');
-      console.error('Respons server:',data);
-      return;
-    }
-
-    const {error:updateError} = await supabase
-      .from('pendaftaran')
-      .update({status:'Dikeluarkan'})
-      .eq('id',item.id);
-
-    if(updateError){
-      pesan.textContent =
-        'Sesi login berhasil dicabut, tetapi status pendaftaran gagal diperbarui: '+
-        updateError.message;
-      return;
-    }
-
-    alert(item.nama+' berhasil dikeluarkan dari Sahabatku.id.');
-    await muatPendaftaran();
-
-  }catch(error){
-    pesan.textContent = 'Terjadi kesalahan: '+String(error);
-    console.error(error);
-  }
-}
-
-/* MENGUBAH JAWABAN MENJADI DAFTAR */
-
-function ambilDaftarJawaban(jawaban){
-  if(!jawaban)return [];
-
-  if(typeof jawaban==='string'){
-    try{
-      jawaban = JSON.parse(jawaban);
-    }catch(e){
-      return [];
-    }
-  }
-
-  if(Array.isArray(jawaban)){
-    return jawaban.map((item,index)=>{
-      if(typeof item==='object' && item!==null)return item;
-      return {nomor:index+1,jawaban:item};
-    });
-  }
-
-  if(typeof jawaban==='object'){
-    return Object.entries(jawaban).map(([nomor,nilai])=>{
-      if(typeof nilai==='object' && nilai!==null){
-        return {nomor,...nilai};
-      }
-      return {nomor,jawaban:nilai};
-    });
-  }
-
-  return [];
-}
-
-/* MENAMPILKAN JAWABAN ANGKET */
-
-function tampilkanJawaban(jawaban,wadah){
-  const daftarJawaban = ambilDaftarJawaban(jawaban);
-
-  if(daftarJawaban.length===0){
-    wadah.textContent = 'Tidak ada jawaban.';
-    return;
-  }
-
-  daftarJawaban.forEach((item,index)=>{
-    const bagian = document.createElement('div');
-    bagian.className = 'jawaban-item';
-
-    const pernyataan = item?.pernyataan ||
-      item?.pertanyaan || item?.soal || '';
-
-    const nomor = item?.nomor || index+1;
-
-    let nilaiJawaban = item?.jawaban ??
-      item?.nilai ?? item?.pilihan ?? item?.value ?? '';
-
-    if(typeof nilaiJawaban==='object'){
-      nilaiJawaban = JSON.stringify(nilaiJawaban);
-    }
-
-    const judul = document.createElement('strong');
-    judul.textContent = nomor + '. ' +
-      (pernyataan || 'Jawaban siswa');
-
-    const isi = document.createElement('div');
-    isi.textContent = 'Jawaban: ' +
-      (nilaiJawaban === '' ? '-' : String(nilaiJawaban));
-
-    bagian.append(judul,isi);
-    wadah.appendChild(bagian);
-  });
-}
-
-/* MEMUAT HASIL ANGKET */
-
-window.muatHasilAngket = async function(){
-  if(!adminSiap){
-    pesanAngket.textContent = 'Akses Admin belum terverifikasi.';
-    return;
-  }
-
-  pesanAngket.textContent = 'Sedang mengambil hasil angket siswa...';
-  daftarAngket.innerHTML = '<tr><td colspan="5">Mengambil data...</td></tr>';
-
-  const {data,error} = await supabase
-    .from('hasil_angket')
-    .select('id,nama,email,kelas,jawaban,created_at')
-    .order('created_at',{ascending:false});
-
-  if(error){
-    daftarAngket.innerHTML =
-      '<tr><td colspan="5">Hasil angket gagal dimuat.</td></tr>';
-    pesanAngket.textContent =
-      'Gagal memuat hasil angket: '+error.message;
-    tampilkanPesanAnalisis(analisisAngket,'Analisis angket gagal dimuat.');
-    console.error('Kesalahan hasil angket:',error);
-    return;
-  }
-
-  dataAngketTersimpan = data || [];
-
-  if(dataAngketTersimpan.length===0){
-    daftarAngket.innerHTML =
-      '<tr><td colspan="5">Belum ada siswa yang mengisi angket.</td></tr>';
-    pesanAngket.textContent = 'Belum ada hasil angket yang tersimpan.';
-    tampilkanPesanAnalisis(
-      analisisAngket,
-      'Belum ada data angket untuk dianalisis.'
-    );
-    return;
-  }
-
-  daftarAngket.innerHTML = '';
-
-  dataAngketTersimpan.forEach(item=>{
-    const tr = document.createElement('tr');
-    tr.appendChild(buatKolom(item.nama));
-    tr.appendChild(buatKolom(item.email));
-    tr.appendChild(buatKolom(item.kelas));
-    tr.appendChild(buatKolom(formatTanggal(item.created_at)));
-
-    const kolomJawaban = document.createElement('td');
-    tampilkanJawaban(item.jawaban,kolomJawaban);
-    tr.appendChild(kolomJawaban);
-    daftarAngket.appendChild(tr);
-  });
-
-  pesanAngket.textContent =
-    'Berhasil memuat '+dataAngketTersimpan.length+' hasil angket siswa.';
-
-  hitungAnalisisAngket(dataAngketTersimpan);
-};
-
-/* ANALISIS HASIL ANGKET */
-
-function hitungAnalisisAngket(data){
-  analisisAngket.replaceChildren();
-
-  const jumlahPengisian = data.length;
-  const kelas = new Set(
-    data.map(item=>String(item.kelas||'').trim()).filter(Boolean)
-  );
-
-  const ringkasan = document.createElement('div');
-  ringkasan.className = 'ringkasan';
-  ringkasan.appendChild(
-    buatRingkasan('Jumlah Pengisian Angket',jumlahPengisian)
-  );
-  ringkasan.appendChild(
-    buatRingkasan('Jumlah Kelas',kelas.size)
-  );
-  analisisAngket.appendChild(ringkasan);
-
-  const judul = document.createElement('h3');
-  judul.textContent = 'Rekap Jawaban Setiap Pertanyaan';
-  analisisAngket.appendChild(judul);
-
-  const kelompok = new Map();
-
-  data.forEach(siswa=>{
-    const jawabanSiswa = ambilDaftarJawaban(siswa.jawaban);
-
-    jawabanSiswa.forEach((item,index)=>{
-      const nomor = String(item.nomor || index+1);
-      const pernyataan = String(
-        item.pernyataan || item.pertanyaan || item.soal || ''
-      );
-      const kunci = nomor+'|'+pernyataan;
-
-      let nilaiJawaban = item.jawaban ??
-        item.nilai ?? item.pilihan ?? item.value ?? '';
-
-      if(typeof nilaiJawaban==='object'){
-        nilaiJawaban = JSON.stringify(nilaiJawaban);
-      }
-
-      const jawaban = String(nilaiJawaban).trim() || 'Tidak diisi';
-
-      if(!kelompok.has(kunci)){
-        kelompok.set(kunci,{
-          nomor,pernyataan,jumlah:0,pilihan:new Map()
-        });
-      }
-
-      const bagian = kelompok.get(kunci);
-      bagian.jumlah++;
-      bagian.pilihan.set(
-        jawaban,
-        (bagian.pilihan.get(jawaban)||0)+1
-      );
-    });
-  });
-
-  if(kelompok.size===0){
-    const kosong = document.createElement('p');
-    kosong.className = 'kosong';
-    kosong.textContent =
-      'Data jawaban belum dapat dibaca. Periksa format jawaban angket.';
-    analisisAngket.appendChild(kosong);
-    return;
-  }
-
-  const daftarPertanyaan = Array.from(kelompok.values());
-  daftarPertanyaan.sort((a,b)=>{
-    const angkaA = Number(a.nomor);
-    const angkaB = Number(b.nomor);
-    if(Number.isFinite(angkaA) && Number.isFinite(angkaB)){
-      return angkaA-angkaB;
-    }
-    return a.nomor.localeCompare(b.nomor);
-  });
-
-  daftarPertanyaan.forEach(pertanyaan=>{
-    const kotak = document.createElement('div');
-    kotak.className = 'analisis-pertanyaan';
-
-    const judulPertanyaan = document.createElement('h3');
-    judulPertanyaan.textContent =
-      'Pertanyaan '+pertanyaan.nomor+
-      (pertanyaan.pernyataan ? ': '+pertanyaan.pernyataan : '');
-    kotak.appendChild(judulPertanyaan);
-
-    const info = document.createElement('p');
-    info.className = 'small';
-    info.textContent = 'Jumlah jawaban tercatat: '+pertanyaan.jumlah;
-    kotak.appendChild(info);
-
-    const pilihan = Array.from(pertanyaan.pilihan.entries())
-      .sort((a,b)=>b[1]-a[1]);
-
-    pilihan.forEach(([nama,jumlah])=>{
-      const persentase = pertanyaan.jumlah>0
-        ? (jumlah/pertanyaan.jumlah)*100 : 0;
-
-      const baris = document.createElement('div');
-      baris.className = 'baris-jawaban';
-
-      const informasi = document.createElement('div');
-      informasi.className = 'baris-jawaban-info';
-
-      const label = document.createElement('span');
-      label.textContent = nama;
-
-      const angka = document.createElement('strong');
-      angka.textContent =
-        jumlah+' siswa ('+persentase.toFixed(1)+'%)';
-
-      informasi.append(label,angka);
-
-      const batang = document.createElement('div');
-      batang.className = 'batang';
-
-      const isi = document.createElement('div');
-      isi.className = 'isi-batang';
-      isi.style.width = persentase+'%';
-
-      batang.appendChild(isi);
-      baris.append(informasi,batang);
-      kotak.appendChild(baris);
-    });
-
-    analisisAngket.appendChild(kotak);
-  });
-
-  const catatan = document.createElement('div');
-  catatan.className = 'catatan';
-  catatan.textContent =
-    'Catatan: Persentase dihitung dari jumlah jawaban yang tercatat pada masing-masing pertanyaan. Rekap ini menggambarkan pilihan jawaban siswa, bukan diagnosis atau kesimpulan kondisi psikologis siswa.';
-  analisisAngket.appendChild(catatan);
-}
-
-/* MEMUAT HASIL KUIS */
-
-window.muatHasilKuis = async function(){
-  if(!adminSiap){
-    pesanKuis.textContent = 'Akses Admin belum terverifikasi.';
-    return;
-  }
-
-  pesanKuis.textContent = 'Sedang mengambil hasil kuis siswa...';
-  daftarKuis.innerHTML = '<tr><td colspan="6">Mengambil data...</td></tr>';
-
-  const {data,error} = await supabase
-    .from('hasil_kuis')
-    .select('id,user_id,nilai,jumlah_benar,total_soal,nama,email,created_at')
-    .order('created_at',{ascending:false});
-
-  if(error){
-    daftarKuis.innerHTML =
-      '<tr><td colspan="6">Hasil kuis gagal dimuat.</td></tr>';
-    pesanKuis.textContent =
-      'Gagal memuat hasil kuis: '+error.message;
-    tampilkanPesanAnalisis(analisisKuis,'Analisis kuis gagal dimuat.');
-    console.error('Kesalahan hasil kuis:',error);
-    return;
-  }
-
-  dataKuisTersimpan = data || [];
-
-  if(dataKuisTersimpan.length===0){
-    daftarKuis.innerHTML =
-      '<tr><td colspan="6">Belum ada siswa yang mengerjakan kuis.</td></tr>';
-    pesanKuis.textContent = 'Belum ada hasil kuis yang tersimpan.';
-    tampilkanPesanAnalisis(
-      analisisKuis,
-      'Belum ada data kuis untuk dianalisis.'
-    );
-    return;
-  }
-
-  daftarKuis.innerHTML = '';
-
-  dataKuisTersimpan.forEach(item=>{
-    const tr = document.createElement('tr');
-    tr.appendChild(buatKolom(item.nama));
-    tr.appendChild(buatKolom(item.email));
-
-    const nilai =
-      item.nilai === null || item.nilai === undefined
-        ? '-' : item.nilai + '/100';
-
-    const kolomNilai = buatKolom(nilai);
-    kolomNilai.className = 'nilai';
-
-    tr.appendChild(kolomNilai);
-    tr.appendChild(buatKolom(item.jumlah_benar));
-    tr.appendChild(buatKolom(item.total_soal));
-    tr.appendChild(buatKolom(formatTanggal(item.created_at)));
-    daftarKuis.appendChild(tr);
-  });
-
-  pesanKuis.textContent =
-    'Berhasil memuat '+dataKuisTersimpan.length+
-    ' riwayat pengerjaan kuis siswa.';
-
-  hitungAnalisisKuis(dataKuisTersimpan);
-};
-
-/* ANALISIS HASIL KUIS */
-
-function hitungAnalisisKuis(data){
-  analisisKuis.replaceChildren();
-
-  const nilaiValid = data
-    .filter(item=>
-      item.nilai !== null &&
-      item.nilai !== undefined &&
-      String(item.nilai).trim() !== ''
-    )
-    .map(item=>Number(item.nilai))
-    .filter(nilai=>Number.isFinite(nilai));
-
-  if(nilaiValid.length===0){
-    tampilkanPesanAnalisis(
-      analisisKuis,
-      'Belum ada nilai kuis yang dapat dihitung.'
-    );
-    return;
-  }
-
-  const rataRata =
-    nilaiValid.reduce((total,nilai)=>total+nilai,0)/nilaiValid.length;
-  const tertinggi = Math.max(...nilaiValid);
-  const terendah = Math.min(...nilaiValid);
-  const diBawah70 = nilaiValid.filter(nilai=>nilai<70).length;
-
-  const ringkasan = document.createElement('div');
-  ringkasan.className = 'ringkasan';
-
-  ringkasan.appendChild(
-    buatRingkasan('Jumlah Pengerjaan Kuis',data.length)
-  );
-  ringkasan.appendChild(
-    buatRingkasan('Nilai yang Dihitung',nilaiValid.length)
-  );
-  ringkasan.appendChild(
-    buatRingkasan('Rata-rata Nilai',rataRata.toFixed(1))
-  );
-  ringkasan.appendChild(
-    buatRingkasan('Nilai Tertinggi',tertinggi)
-  );
-  ringkasan.appendChild(
-    buatRingkasan('Nilai Terendah',terendah)
-  );
-  ringkasan.appendChild(
-    buatRingkasan('Nilai di Bawah 70',diBawah70)
-  );
-
-  analisisKuis.appendChild(ringkasan);
-
-  const judul = document.createElement('h3');
-  judul.textContent = 'Grafik Nilai Pengerjaan Kuis';
-  analisisKuis.appendChild(judul);
-
-  const daftarGrafik = document.createElement('div');
-
-  data.forEach(item=>{
-    if(
-      item.nilai === null ||
-      item.nilai === undefined ||
-      String(item.nilai).trim()===''
-    )return;
-
-    const nilai = Number(item.nilai);
-    if(!Number.isFinite(nilai))return;
-
-    const kotak = document.createElement('div');
-    kotak.className = 'analisis-pertanyaan';
-
-    const informasi = document.createElement('div');
-    informasi.className = 'baris-jawaban-info';
-
-    const nama = document.createElement('span');
-    nama.textContent =
-      (item.nama || 'Nama tidak tersedia')+
-      ' — '+formatTanggal(item.created_at);
-
-    const angka = document.createElement('strong');
-    angka.textContent = nilai+'/100';
-
-    informasi.append(nama,angka);
-
-    const batang = document.createElement('div');
-    batang.className = 'batang';
-
-    const isi = document.createElement('div');
-    isi.className = 'isi-batang';
-    isi.style.width = Math.max(0,Math.min(100,nilai))+'%';
-
-    batang.appendChild(isi);
-    kotak.append(informasi,batang);
-    daftarGrafik.appendChild(kotak);
-  });
-
-  analisisKuis.appendChild(daftarGrafik);
-
-  const catatan = document.createElement('div');
-  catatan.className = 'catatan';
-  catatan.textContent =
-    'Catatan: Perhitungan menggunakan setiap riwayat pengerjaan kuis, bukan jumlah siswa unik. Nilai di bawah 70 dapat menjadi bahan perhatian dan tindak lanjut Guru BK, bukan diagnosis terhadap siswa.';
-  analisisKuis.appendChild(catatan);
-}
-
-/* CETAK / SIMPAN LAPORAN PDF */
-
-window.cetakLaporan = function(){
-
-  if(!adminSiap){
-    alert('Akses Admin belum terverifikasi. Silakan tunggu sampai data Admin selesai dimuat.');
-    return;
-  }
-
-  if(
-    dataAngketTersimpan.length===0 &&
-    dataKuisTersimpan.length===0
-  ){
-    alert('Belum ada data angket atau kuis untuk dibuat laporan.');
-    return;
-  }
-
-  const laporan = document.getElementById('laporanCetak');
-
-  document.getElementById('tanggalLaporan').textContent =
-    'Tanggal cetak: '+
-    new Date().toLocaleString('id-ID');
-
-  document.getElementById('isiLaporanAngket').replaceChildren(
-    analisisAngket.cloneNode(true)
-  );
-
-  document.getElementById('isiLaporanKuis').replaceChildren(
-    analisisKuis.cloneNode(true)
-  );
-
-  laporan.style.display='block';
-
-  setTimeout(()=>{
-    window.print();
-  },500);
-};
-
-/* KEMBALIKAN TAMPILAN SETELAH CETAK */
-
-window.addEventListener('afterprint',()=>{
-  document.getElementById('laporanCetak').style.display='none';
+const $=id=>document.getElementById(id);
+let adminSiap=false;
+let dataAngketTersimpan=[];
+let dataKuisTersimpan=[];
+let materiTersimpan=[];
+
+document.querySelectorAll('.nav button[data-page]').forEach(btn=>{
+ btn.addEventListener('click',()=>bukaHalaman(btn.dataset.page));
 });
 
-/* KELUAR */
+window.bukaHalaman=function(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===id);
+ });
+ const nama={
+  beranda:'Dashboard Admin',
+  pendaftaran:'Kelola Pendaftaran',
+  materi:'Kelola Materi',
+  angket:'Hasil Angket Siswa',
+  analisisAngketPage:'Analisis Angket',
+  kuis:'Hasil Kuis Siswa',
+  analisisKuisPage:'Analisis Kuis'
+ };
+ $('judulHalaman').textContent=nama[id]||'Admin';
+ window.scrollTo({top:0,behavior:'smooth'});
+};
 
-window.keluar = async function(){
-  await supabase.auth.signOut();
-  location.href='auth.html?role=admin';
+function td(v){
+ const e=document.createElement('td');
+ e.textContent=v===null||v===undefined||v===''?'-':String(v);
+ return e;
+}
+function tanggal(v){
+ if(!v)return '-';
+ const d=new Date(v);
+ return isNaN(d)?'-':d.toLocaleString('id-ID');
+}
+function metric(label,value){
+ const d=document.createElement('div');
+ d.className='metric';
+ const s=document.createElement('span');
+ s.textContent=label;
+ const b=document.createElement('strong');
+ b.textContent=value;
+ d.append(s,b);
+ return d;
+}
+function pesanKosong(el,msg){
+ el.replaceChildren();
+ const p=document.createElement('p');
+ p.className='empty';
+ p.textContent=msg;
+ el.append(p);
+}
+
+async function periksaAdmin(){
+ $('pesan').textContent='Memeriksa akun Admin...';
+ const {data:{user},error}=await supabase.auth.getUser();
+
+ if(error||!user){
+  $('pesan').textContent='Silakan login kembali sebagai Admin.';
+  setTimeout(()=>location.href='auth.html?role=admin',1500);
+  return;
+ }
+
+ $('email').textContent='Login sebagai: '+user.email;
+
+ const {data:roles,error:re}=await supabase
+  .from('user_roles').select('role').eq('user_id',user.id);
+
+ if(re){
+  $('pesan').textContent='Gagal memeriksa hak akses: '+re.message;
+  return;
+ }
+
+ if(!roles?.some(r=>String(r.role).trim().toLowerCase()==='admin')){
+  $('pesan').textContent='Akun ini tidak memiliki akses Admin.';
+  return;
+ }
+
+ adminSiap=true;
+ $('pesan').textContent='Akses Admin berhasil diverifikasi.';
+
+ await Promise.all([
+  muatPendaftaran(),muatHasilAngket(),muatHasilKuis(),muatMateri()
+ ]);
+}
+
+/* PENDAFTARAN */
+
+window.muatPendaftaran=async function(){
+ if(!adminSiap)return;
+ $('pesanPendaftaran').textContent='Memuat pendaftaran...';
+ $('daftar').innerHTML='<tr><td colspan="5">Mengambil data...</td></tr>';
+
+ const {data,error}=await supabase.from('pendaftaran')
+  .select('id,user_id,nama,jenis_akun,status,created_at')
+  .neq('status','Dikeluarkan')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  $('daftar').innerHTML='<tr><td colspan="5">Gagal memuat data.</td></tr>';
+  $('pesanPendaftaran').textContent=error.message;
+  return;
+ }
+
+ $('statDaftar').textContent=data?.length||0;
+
+ if(!data?.length){
+  $('daftar').innerHTML='<tr><td colspan="5">Belum ada pendaftaran aktif.</td></tr>';
+  $('pesanPendaftaran').textContent='Tidak ada pendaftaran aktif.';
+  return;
+ }
+
+ $('daftar').replaceChildren();
+ data.forEach(item=>{
+  const tr=document.createElement('tr');
+  [item.nama,item.jenis_akun,item.status,tanggal(item.created_at)].forEach(v=>tr.append(td(v)));
+  const aksi=document.createElement('td');
+  const st=String(item.status||'').toLowerCase();
+  const jenis=String(item.jenis_akun||'').trim().toLowerCase().replace(/\s+/g,'_');
+
+  if(st==='menunggu'){
+   const a=document.createElement('button');
+   a.className='green';a.textContent='Setujui';
+   a.onclick=()=>ubahStatus(item,'Disetujui');
+   const b=document.createElement('button');
+   b.className='red';b.textContent='Tolak';
+   b.onclick=()=>ubahStatus(item,'Ditolak');
+   aksi.append(a,b);
+  }else if(st==='disetujui'&&['siswa','guru_bk'].includes(jenis)){
+   const b=document.createElement('button');
+   b.className='red';b.textContent='Keluarkan Akun';
+   b.disabled=!item.user_id;
+   b.onclick=()=>keluarkanAkun(item);
+   aksi.append(b);
+  }else{
+   aksi.textContent='Sudah diproses';
+  }
+  tr.append(aksi);
+  $('daftar').append(tr);
+ });
+ $('pesanPendaftaran').textContent='Berhasil memuat '+data.length+' pendaftaran aktif.';
+};
+
+async function ubahStatus(item,status){
+ if(!confirm('Yakin ingin '+status+' pendaftaran '+item.nama+'?'))return;
+ const {error}=await supabase.from('pendaftaran').update({status}).eq('id',item.id);
+ if(error){alert('Gagal: '+error.message);return;}
+ alert('Pendaftaran berhasil '+status+'.');
+ muatPendaftaran();
+}
+
+async function keluarkanAkun(item){
+ if(!confirm('Yakin ingin mengeluarkan '+item.nama+'?'))return;
+ $('pesanPendaftaran').textContent='Mencabut sesi login...';
+ try{
+  const {data,error}=await supabase.functions.invoke('rapid-task',{body:{user_id:item.user_id}});
+  if(error){
+   $('pesanPendaftaran').textContent='Gagal mengeluarkan akun: '+error.message;
+   return;
+  }
+  if(!data?.success){
+   $('pesanPendaftaran').textContent='Gagal: '+(data?.error||'Respons server tidak sesuai.');
+   return;
+  }
+  const {error:ue}=await supabase.from('pendaftaran')
+   .update({status:'Dikeluarkan'}).eq('id',item.id);
+  if(ue){
+   $('pesanPendaftaran').textContent='Sesi dicabut, tetapi status gagal diperbarui: '+ue.message;
+   return;
+  }
+  alert(item.nama+' berhasil dikeluarkan.');
+  muatPendaftaran();
+ }catch(e){
+  $('pesanPendaftaran').textContent='Terjadi kesalahan: '+e;
+ }
+}
+
+/* HASIL ANGKET */
+
+function ambilJawaban(j){
+ if(!j)return[];
+ if(typeof j==='string'){
+  try{j=JSON.parse(j)}catch{return[]}
+ }
+ if(Array.isArray(j)){
+  return j.map((x,i)=>typeof x==='object'&&x!==null?x:{nomor:i+1,jawaban:x});
+ }
+ if(typeof j==='object'){
+  return Object.entries(j).map(([k,v])=>
+   typeof v==='object'&&v!==null?{nomor:k,...v}:{nomor:k,jawaban:v}
+  );
+ }
+ return[];
+}
+
+function tampilJawaban(j,wadah){
+ const arr=ambilJawaban(j);
+ if(!arr.length){wadah.textContent='Tidak ada jawaban.';return;}
+ arr.forEach((x,i)=>{
+  const d=document.createElement('div');
+  d.className='answer';
+  const b=document.createElement('strong');
+  b.textContent=(x.nomor||i+1)+'. '+(x.pernyataan||x.pertanyaan||x.soal||'Jawaban siswa');
+  const p=document.createElement('div');
+  let v=x.jawaban??x.nilai??x.pilihan??x.value??'-';
+  p.textContent='Jawaban: '+(typeof v==='object'?JSON.stringify(v):v);
+  d.append(b,p);wadah.append(d);
+ });
+}
+
+window.muatHasilAngket=async function(){
+ if(!adminSiap)return;
+ $('pesanAngket').textContent='Mengambil hasil angket...';
+ $('daftarAngket').innerHTML='<tr><td colspan="5">Mengambil data...</td></tr>';
+
+ const {data,error}=await supabase.from('hasil_angket')
+  .select('id,nama,email,kelas,jawaban,created_at')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  $('pesanAngket').textContent='Gagal: '+error.message;
+  pesanKosong($('analisisAngket'),'Analisis angket gagal dimuat.');
+  return;
+ }
+
+ dataAngketTersimpan=data||[];
+ $('statAngket').textContent=dataAngketTersimpan.length;
+
+ if(!dataAngketTersimpan.length){
+  $('daftarAngket').innerHTML='<tr><td colspan="5">Belum ada hasil angket.</td></tr>';
+  $('pesanAngket').textContent='Belum ada hasil angket.';
+  pesanKosong($('analisisAngket'),'Belum ada data angket untuk dianalisis.');
+  return;
+ }
+
+ $('daftarAngket').replaceChildren();
+ dataAngketTersimpan.forEach(x=>{
+  const tr=document.createElement('tr');
+  [x.nama,x.email,x.kelas,tanggal(x.created_at)].forEach(v=>tr.append(td(v)));
+  const cell=document.createElement('td');
+  tampilJawaban(x.jawaban,cell);
+  tr.append(cell);
+  $('daftarAngket').append(tr);
+ });
+ $('pesanAngket').textContent='Berhasil memuat '+dataAngketTersimpan.length+' hasil angket.';
+ hitungAngket(dataAngketTersimpan);
+};
+
+function hitungAngket(data){
+ const wadah=$('analisisAngket');
+ wadah.replaceChildren();
+ const kelas=new Set(data.map(x=>String(x.kelas||'').trim()).filter(Boolean));
+ const sum=document.createElement('div');
+ sum.className='gridstats';
+ sum.append(metric('Jumlah pengisian',data.length),metric('Jumlah kelas',kelas.size));
+ wadah.append(sum);
+ const h=document.createElement('h3');
+ h.textContent='Rekap jawaban setiap pertanyaan';
+ wadah.append(h);
+
+ const map=new Map();
+ data.forEach(s=>{
+  ambilJawaban(s.jawaban).forEach((x,i)=>{
+   const no=String(x.nomor||i+1);
+   const q=String(x.pernyataan||x.pertanyaan||x.soal||'');
+   const key=no+'|'+q;
+   let v=x.jawaban??x.nilai??x.pilihan??x.value??'Tidak diisi';
+   if(typeof v==='object')v=JSON.stringify(v);
+   v=String(v).trim()||'Tidak diisi';
+   if(!map.has(key))map.set(key,{no,q,n:0,opsi:new Map()});
+   const z=map.get(key);
+   z.n++;
+   z.opsi.set(v,(z.opsi.get(v)||0)+1);
+  });
+ });
+
+ if(!map.size){pesanKosong(wadah,'Format jawaban belum dapat dibaca.');return;}
+
+ [...map.values()].sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0)).forEach(q=>{
+  const box=document.createElement('div');
+  box.className='question';
+  const h=document.createElement('h3');
+  h.textContent='Pertanyaan '+q.no+(q.q?': '+q.q:'');
+  box.append(h);
+  [...q.opsi.entries()].sort((a,b)=>b[1]-a[1]).forEach(([label,n])=>{
+   const info=document.createElement('div');
+   info.className='barline';
+   const l=document.createElement('span');l.textContent=label;
+   const r=document.createElement('strong');r.textContent=n+' siswa ('+(n/q.n*100).toFixed(1)+'%)';
+   info.append(l,r);
+   const bar=document.createElement('div');bar.className='bar';
+   const i=document.createElement('i');i.style.width=(n/q.n*100)+'%';
+   bar.append(i);box.append(info,bar);
+  });
+  wadah.append(box);
+ });
+ const note=document.createElement('div');
+ note.className='note';
+ note.textContent='Persentase dihitung dari jawaban yang tercatat pada setiap pertanyaan. Rekap ini bukan diagnosis psikologis siswa.';
+ wadah.append(note);
+}
+
+/* HASIL KUIS */
+
+window.muatHasilKuis=async function(){
+ if(!adminSiap)return;
+ $('pesanKuis').textContent='Mengambil hasil kuis...';
+ $('daftarKuis').innerHTML='<tr><td colspan="6">Mengambil data...</td></tr>';
+
+ const {data,error}=await supabase.from('hasil_kuis')
+  .select('id,user_id,nilai,jumlah_benar,total_soal,nama,email,created_at')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  $('pesanKuis').textContent='Gagal: '+error.message;
+  pesanKosong($('analisisKuis'),'Analisis kuis gagal dimuat.');
+  return;
+ }
+
+ dataKuisTersimpan=data||[];
+ $('statKuis').textContent=dataKuisTersimpan.length;
+
+ if(!dataKuisTersimpan.length){
+  $('daftarKuis').innerHTML='<tr><td colspan="6">Belum ada hasil kuis.</td></tr>';
+  $('pesanKuis').textContent='Belum ada hasil kuis.';
+  pesanKosong($('analisisKuis'),'Belum ada data kuis untuk dianalisis.');
+  return;
+ }
+
+ $('daftarKuis').replaceChildren();
+ dataKuisTersimpan.forEach(x=>{
+  const tr=document.createElement('tr');
+  [x.nama,x.email,(x.nilai??'-')+'/100',x.jumlah_benar,x.total_soal,tanggal(x.created_at)].forEach(v=>tr.append(td(v)));
+  $('daftarKuis').append(tr);
+ });
+ $('pesanKuis').textContent='Berhasil memuat '+dataKuisTersimpan.length+' riwayat kuis.';
+ hitungKuis(dataKuisTersimpan);
+};
+
+function hitungKuis(data){
+ const nums=data.map(x=>Number(x.nilai)).filter(Number.isFinite);
+ const w=$('analisisKuis');
+ w.replaceChildren();
+ if(!nums.length){pesanKosong(w,'Belum ada nilai kuis yang dapat dihitung.');return;}
+ const avg=nums.reduce((a,b)=>a+b,0)/nums.length;
+ const hi=Math.max(...nums);
+ const lo=Math.min(...nums);
+ const low=nums.filter(x=>x<70).length;
+ const sum=document.createElement('div');
+ sum.className='gridstats';
+ [
+  ['Jumlah pengerjaan',data.length],['Nilai dihitung',nums.length],
+  ['Rata-rata',avg.toFixed(1)],['Tertinggi',hi],
+  ['Terendah',lo],['Di bawah 70',low]
+ ].forEach(x=>sum.append(metric(x[0],x[1])));
+ w.append(sum);
+ const h=document.createElement('h3');
+ h.textContent='Grafik nilai pengerjaan kuis';
+ w.append(h);
+
+ data.forEach(x=>{
+  const n=Number(x.nilai);
+  if(!Number.isFinite(n))return;
+  const box=document.createElement('div');box.className='question';
+  const info=document.createElement('div');info.className='barline';
+  const name=document.createElement('span');
+  name.textContent=(x.nama||'Nama tidak tersedia')+' — '+tanggal(x.created_at);
+  const val=document.createElement('strong');val.textContent=n+'/100';
+  info.append(name,val);
+  const bar=document.createElement('div');bar.className='bar';
+  const i=document.createElement('i');
+  i.style.width=Math.max(0,Math.min(100,n))+'%';
+  bar.append(i);box.append(info,bar);w.append(box);
+ });
+ const note=document.createElement('div');
+ note.className='note';
+ note.textContent='Perhitungan menggunakan seluruh riwayat pengerjaan kuis, bukan jumlah siswa unik. Nilai di bawah 70 dapat menjadi bahan perhatian Guru BK, bukan diagnosis.';
+ w.append(note);
+}
+
+/* KELOLA MATERI - SUDAH DISESUAIKAN DENGAN KOLOM REFERENSI */
+
+const kolomMateri=[
+ 'id','title','theory','objectives','content',
+ 'examples','application','reflection','referensi','created_at'
+];
+
+window.muatMateri=async function(){
+ if(!adminSiap)return;
+ $('daftarMateri').innerHTML='<p class="empty">Memuat materi...</p>';
+
+ const {data,error}=await supabase.from('materials')
+  .select(kolomMateri.join(','))
+  .order('created_at',{ascending:true});
+
+ if(error){
+  $('daftarMateri').innerHTML='<p class="empty">Gagal memuat materi: '+error.message+'. Pastikan tabel materials sudah dibuat.</p>';
+  $('statMateri').textContent='!';
+  return;
+ }
+
+ materiTersimpan=data||[];
+ $('statMateri').textContent=materiTersimpan.length;
+
+ if(!materiTersimpan.length){
+  $('daftarMateri').innerHTML='<p class="empty">Belum ada materi. Tambahkan melalui formulir di atas.</p>';
+  return;
+ }
+
+ $('daftarMateri').replaceChildren();
+ materiTersimpan.forEach(m=>{
+  const box=document.createElement('div');box.className='material-item';
+  const h=document.createElement('h3');h.textContent=m.title;
+  const p=document.createElement('p');p.className='small';
+  p.textContent='Landasan teori: '+(m.theory||'-');
+  const edit=document.createElement('button');edit.className='light';
+  edit.textContent='Edit';edit.onclick=()=>isiFormMateri(m);
+  const del=document.createElement('button');del.className='red';
+  del.textContent='Hapus';del.onclick=()=>hapusMateri(m);
+  box.append(h,p,edit,del);
+  $('daftarMateri').append(box);
+ });
+};
+
+$('formMateri').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!adminSiap)return;
+
+ const id=$('materiId').value;
+ const payload={
+  title:$('mJudul').value.trim(),
+  theory:$('mTeori').value.trim(),
+  objectives:$('mTujuan').value.trim(),
+  content:$('mIsi').value.trim(),
+  examples:$('mContoh').value.trim(),
+  application:$('mPenerapan').value.trim(),
+  reflection:$('mRefleksi').value.trim(),
+  referensi:$('mReferensi').value.trim(),
+  updated_at:new Date().toISOString()
+ };
+
+ $('pesanMateri').textContent='Menyimpan materi...';
+ $('simpanMateri').disabled=true;
+
+ const result=id
+  ?await supabase.from('materials').update(payload).eq('id',id)
+  :await supabase.from('materials').insert(payload);
+
+ $('simpanMateri').disabled=false;
+
+ if(result.error){
+  $('pesanMateri').textContent='Gagal menyimpan: '+result.error.message;
+  return;
+ }
+
+ $('pesanMateri').textContent='Materi berhasil '+(id?'diperbarui.':'ditambahkan.');
+ resetFormMateri();
+ await muatMateri();
+});
+
+function isiFormMateri(m){
+ $('materiId').value=m.id;
+ $('mJudul').value=m.title||'';
+ $('mTeori').value=m.theory||'';
+ $('mTujuan').value=m.objectives||'';
+ $('mIsi').value=m.content||'';
+ $('mContoh').value=m.examples||'';
+ $('mPenerapan').value=m.application||'';
+ $('mRefleksi').value=m.reflection||'';
+ $('mReferensi').value=m.referensi||'';
+ $('judulFormMateri').textContent='Edit Materi Pembelajaran';
+ $('simpanMateri').textContent='Simpan Perubahan';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.resetFormMateri=function(){
+ $('formMateri').reset();
+ $('materiId').value='';
+ $('judulFormMateri').textContent='Tambah Materi Pembelajaran';
+ $('simpanMateri').textContent='Simpan Materi';
+};
+
+async function hapusMateri(m){
+ if(!confirm('Yakin ingin menghapus materi "'+m.title+'"?'))return;
+ const {error}=await supabase.from('materials').delete().eq('id',m.id);
+ if(error){alert('Gagal menghapus: '+error.message);return;}
+ alert('Materi berhasil dihapus.');
+ muatMateri();
+}
+
+/* CETAK LAPORAN PDF */
+
+window.cetakLaporan=function(){
+ if(!adminSiap){alert('Akses Admin belum terverifikasi.');return;}
+ if(!dataAngketTersimpan.length&&!dataKuisTersimpan.length){
+  alert('Belum ada data angket atau kuis untuk dibuat laporan.');
+  return;
+ }
+ $('tanggalLaporan').textContent='Tanggal cetak: '+new Date().toLocaleString('id-ID');
+ $('isiLaporanAngket').replaceChildren($('analisisAngket').cloneNode(true));
+ $('isiLaporanKuis').replaceChildren($('analisisKuis').cloneNode(true));
+ $('laporanCetak').style.display='block';
+ setTimeout(()=>window.print(),400);
+};
+
+window.addEventListener('afterprint',()=>{
+ $('laporanCetak').style.display='none';
+});
+
+window.keluar=async function(){
+ await supabase.auth.signOut();
+ location.href='auth.html?role=admin';
 };
 
 periksaAdmin();
 </script>
-
 </body>
 </html>
